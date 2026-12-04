@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -12,6 +12,8 @@ import {
   Users,
   School,
   Bug,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
 import { cn } from "@/lib/utils";
@@ -24,6 +26,7 @@ interface SidebarProps {
 export function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
   const user = useAuthStore((state) => state.user);
   const mobileDrawerRef = useRef<HTMLDivElement>(null);
+  const [isCollapsed, setIsCollapsed] = useState(false);
 
   useEffect(() => {
     if (!isOpenMobile || !onCloseMobile) return undefined;
@@ -128,20 +131,34 @@ export function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
       ? teacherMenuItems
       : studentMenuItems;
 
-  const sidebarContent = (
+  const sidebarContent = (compact: boolean) => (
     <div className="theme-surface flex h-full flex-col">
       {/* Brand Logo Header */}
-      <div className="flex h-16 items-center justify-between border-b theme-border px-5">
-        <NavLink to="/" className="flex items-center gap-2.5" onClick={onCloseMobile}>
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-white">
+      <div className={cn("flex h-16 items-center border-b theme-border", compact ? "justify-center px-2" : "justify-between px-4")}>
+        <NavLink to="/" className="flex items-center gap-2.5 overflow-hidden" onClick={onCloseMobile}>
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-white shadow-xs">
             <GraduationCap className="h-[18px] w-[18px]" aria-hidden="true" />
           </div>
-          <div className="leading-tight">
+          {!compact && (
+            <div className="leading-tight">
               <span className="font-display text-lg font-bold tracking-tight theme-text-primary">
-              Qiz<span className="text-primary">zone</span>
-            </span>
-          </div>
+                Qiz<span className="text-primary">zone</span>
+              </span>
+            </div>
+          )}
         </NavLink>
+
+        {!onCloseMobile && (
+          <button
+            type="button"
+            onClick={() => setIsCollapsed((prev) => !prev)}
+            aria-label={compact ? "Mở rộng thanh điều hướng" : "Thu gọn thanh điều hướng"}
+            title={compact ? "Mở rộng" : "Thu gọn"}
+            className="hidden h-8 w-8 items-center justify-center rounded-lg theme-text-muted theme-hover-surface theme-hover-text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary lg:flex cursor-pointer"
+          >
+            {compact ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+          </button>
+        )}
 
         {onCloseMobile && (
           <button
@@ -155,11 +172,36 @@ export function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
         )}
       </div>
 
+      {/* Quick Action CTA */}
+      {user?.role !== "admin" && !compact && (
+        <div className="px-3 pt-4">
+          <NavLink
+            to={user?.role === "teacher" ? "/teacher/create-quiz" : "/student"}
+            onClick={onCloseMobile}
+            className="flex min-h-10 items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground shadow-xs transition hover:bg-primary-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            {user?.role === "teacher" ? (
+              <>
+                <PlusCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Soạn đề thi mới</span>
+              </>
+            ) : (
+              <>
+                <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>Vào phòng thi ngay</span>
+              </>
+            )}
+          </NavLink>
+        </div>
+      )}
+
       {/* Navigation Links */}
-      <div className="flex-1 overflow-y-auto px-3 py-5">
-        <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider theme-text-muted">
-          {user?.role === "admin" ? "Quản trị" : user?.role === "teacher" ? "Giáo viên" : "Học sinh"}
-        </p>
+      <div className="flex-1 overflow-y-auto px-3 py-4">
+        {!compact && (
+          <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider theme-text-muted">
+            {user?.role === "admin" ? "Quản trị" : user?.role === "teacher" ? "Giảng dạy" : "Học tập"}
+          </p>
+        )}
 
         <nav className="space-y-1" aria-label="Điều hướng chính">
           {menuItems.map((item) => {
@@ -170,34 +212,41 @@ export function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
                 to={item.path}
                 end={item.end}
                 onClick={onCloseMobile}
+                title={compact ? item.label : undefined}
                 className={({ isActive }) =>
                   cn(
-                    "flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary",
+                    "flex min-h-11 items-center rounded-xl text-sm font-medium transition-colors duration-150 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary",
+                    compact ? "justify-center px-2 py-2" : "gap-3 px-3 py-2",
                     isActive
-                      ? "theme-nav-active"
+                      ? "theme-nav-active font-semibold"
                       : "theme-text-secondary theme-hover-surface theme-hover-text-primary"
                   )
                 }
               >
                 <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>{item.label}</span>
+                {!compact && <span className="truncate">{item.label}</span>}
               </NavLink>
             );
           })}
         </nav>
       </div>
 
-      <div className="border-t theme-border px-5 py-4">
-        <p className="text-xs leading-5 theme-text-muted">Qizzone · Quản lý thi trực tuyến</p>
-      </div>
+      {!compact && (
+        <div className="border-t theme-border px-4 py-3.5">
+          <div className="rounded-xl theme-surface-muted px-3 py-2.5">
+            <p className="text-xs font-semibold theme-text-primary">Qizzone V3</p>
+            <p className="mt-0.5 text-[11px] theme-text-muted">Thi trực tuyến &amp; Lớp học</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 
   return (
     <>
       {/* Desktop Persistent Sidebar */}
-      <aside className="hidden w-60 shrink-0 border-r theme-border theme-surface lg:block">
-        {sidebarContent}
+      <aside className={cn("hidden shrink-0 border-r theme-border theme-surface transition-[width] duration-200 lg:block", isCollapsed ? "w-[72px]" : "w-64")}>
+        {sidebarContent(isCollapsed)}
       </aside>
 
       {/* Mobile Drawer Overlay */}
@@ -205,7 +254,7 @@ export function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
         <div className="fixed inset-0 z-50 lg:hidden">
           {/* Backdrop */}
           <div
-            className="fixed inset-0 bg-neutral-950/50"
+            className="fixed inset-0 bg-neutral-950/50 backdrop-blur-[1px]"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
@@ -219,7 +268,7 @@ export function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
             tabIndex={-1}
             className="fixed inset-y-0 left-0 w-72 max-w-[85vw] theme-surface shadow-xl focus:outline-hidden"
           >
-            {sidebarContent}
+            {sidebarContent(false)}
           </div>
         </div>
       )}

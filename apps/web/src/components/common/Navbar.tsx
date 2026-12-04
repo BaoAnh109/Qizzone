@@ -133,67 +133,66 @@ export function Navbar({ onToggleMobileSidebar }: NavbarProps) {
 
   return (
     <>
-      <header className="sticky top-0 z-30 h-16 border-b theme-border theme-surface">
-        <div className="flex h-full items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
+      <header className="sticky top-0 z-30 h-16 border-b theme-border bg-[var(--surface)]/85 backdrop-blur-md">
+        <div className="flex h-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-3">
             {onToggleMobileSidebar && (
               <button
                 type="button"
                 onClick={onToggleMobileSidebar}
                 aria-label="Mở menu"
-                className="flex h-11 w-11 items-center justify-center rounded-lg theme-text-secondary theme-hover-surface theme-hover-text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary lg:hidden cursor-pointer"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl theme-text-secondary theme-hover-surface theme-hover-text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary lg:hidden cursor-pointer"
               >
                 <Menu className="h-5 w-5" />
               </button>
             )}
-            <div>
-              <h2 className="font-display text-sm font-semibold theme-text-primary leading-none">{getPageTitle()}</h2>
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="hidden text-xs font-medium theme-text-muted sm:inline">{roleLabel(user?.role)}</span>
+              <span aria-hidden="true" className="hidden text-xs theme-text-muted sm:inline">/</span>
+              <h2 className="truncate font-display text-sm font-semibold theme-text-primary leading-none sm:text-base">{getPageTitle()}</h2>
             </div>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            {(user?.role === "student" || user?.role === "teacher") && (
-              <button
-                type="button"
-                onClick={() => setIsBugModalOpen(true)}
-                aria-label="Báo lỗi hệ thống"
-                title="Báo lỗi"
-                className="flex h-11 w-11 items-center justify-center rounded-full theme-text-secondary transition-colors duration-150 theme-hover-surface theme-hover-text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
-              >
-                <Bug className="h-5 w-5" aria-hidden="true" />
-              </button>
-            )}
-
-            <NotificationBell />
-
-            <div className="flex items-center gap-3">
-              <div className="hidden text-right sm:block">
-                <div className="flex items-center gap-2 justify-end">
-                  <p className="text-sm font-medium theme-text-primary">{user?.fullName || user?.email || "Người dùng"}</p>
-                  <Badge size="sm" variant={user?.role !== "student" ? "primary" : "success"}>{roleLabel(user?.role)}</Badge>
-                </div>
-                <p className="mt-0.5 max-w-48 truncate text-[11px] theme-text-muted">{user?.email}</p>
-              </div>
-
-              <div className="relative" ref={profileMenuRef}>
+            <div className="flex items-center gap-0.5 rounded-full border theme-border theme-surface-muted p-1">
+              <ThemeToggle />
+              {(user?.role === "student" || user?.role === "teacher") && (
                 <button
-                  ref={profileTriggerRef}
                   type="button"
-                  aria-label="Mở tài khoản"
-                  aria-haspopup="menu"
-                  aria-expanded={isProfileOpen}
-                  onClick={() => setIsProfileOpen((open) => !open)}
-                  className="flex h-11 items-center gap-1.5 rounded-full p-1 text-primary transition-colors theme-hover-info focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] cursor-pointer"
+                  onClick={() => setIsBugModalOpen(true)}
+                  aria-label="Báo lỗi hệ thống"
+                  title="Báo lỗi"
+                  className="flex h-9 w-9 items-center justify-center rounded-full theme-text-secondary transition-colors duration-150 theme-hover-surface theme-hover-text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
                 >
-                  {user?.avatarUrl ? (
-                    <img src={user.avatarUrl} alt="Ảnh đại diện" referrerPolicy="no-referrer" className="h-8 w-8 rounded-full object-cover" />
-                  ) : (
-                    <span className="theme-avatar flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold">
-                      {user?.fullName?.charAt(0).toUpperCase() || <UserIcon className="h-4 w-4" aria-hidden="true" />}
-                    </span>
-                  )}
-                  <ChevronDown className="hidden h-3.5 w-3.5 sm:block" aria-hidden="true" />
+                  <Bug className="h-4 w-4" aria-hidden="true" />
                 </button>
+              )}
+              <NotificationBell />
+            </div>
+
+            <div className="relative" ref={profileMenuRef}>
+              <button
+                ref={profileTriggerRef}
+                type="button"
+                aria-label="Mở tài khoản"
+                aria-haspopup="menu"
+                aria-expanded={isProfileOpen}
+                onClick={() => setIsProfileOpen((open) => !open)}
+                className="flex h-11 items-center gap-2 rounded-full border theme-border theme-surface py-1 pl-1.5 pr-3 text-left transition-colors theme-hover-surface focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] cursor-pointer"
+              >
+                {user?.avatarUrl ? (
+                  <img src={user.avatarUrl} alt="Ảnh đại diện" referrerPolicy="no-referrer" className="h-8 w-8 rounded-full object-cover" />
+                ) : (
+                  <span className="theme-avatar flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold">
+                    {user?.fullName?.charAt(0).toUpperCase() || <UserIcon className="h-4 w-4" aria-hidden="true" />}
+                  </span>
+                )}
+                <div className="hidden sm:block max-w-36">
+                  <p className="truncate text-xs font-semibold leading-tight theme-text-primary">{user?.fullName || user?.email || "Người dùng"}</p>
+                  <p className="truncate text-[10px] font-medium leading-tight text-primary">{roleLabel(user?.role)}</p>
+                </div>
+                <ChevronDown className="hidden h-3.5 w-3.5 theme-text-muted sm:block" aria-hidden="true" />
+              </button>
 
                 {isProfileOpen && (
                   <div className="fixed inset-x-4 top-18 z-40 overflow-hidden rounded-xl border theme-border theme-surface-raised shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-80">
@@ -289,7 +288,6 @@ export function Navbar({ onToggleMobileSidebar }: NavbarProps) {
                   </div>
                 )}
               </div>
-            </div>
           </div>
         </div>
       </header>
