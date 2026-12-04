@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { ListSkeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/hooks/useToast";
 
 export function TeacherApprovals() {
@@ -102,6 +103,10 @@ export function TeacherApprovals() {
           <span>{error}</span>
           <Button size="sm" variant="outline" onClick={() => void load()}>Thử lại</Button>
         </div>
+      )}
+
+      {isLoading && requests.length === 0 && (
+        <ListSkeleton count={3} label="Đang tải yêu cầu duyệt giáo viên" />
       )}
 
       {!isLoading && !error && requests.length === 0 && (

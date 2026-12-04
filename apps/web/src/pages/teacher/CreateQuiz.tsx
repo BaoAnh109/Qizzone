@@ -25,6 +25,8 @@ import { useQuizStore } from "@/store/quizStore";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
+import { SlidingTabs039 } from "@/components/ui/SlidingTabs039";
+import { Checkbox433, Radio433 } from "@/components/ui/Selection433";
 import {
   Card,
   CardHeader,
@@ -33,6 +35,8 @@ import {
   CardContent,
 } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
+import { DateRangeField030 } from "@/components/common/DateRangeField030";
+import { LoadingDoneButton438 } from "@/components/common/LoadingDoneButton438";
 import { MathEditorPreview } from "@/components/common/MathEditorPreview";
 import { ImageAttachments } from "@/components/common/ImageAttachments";
 import { QuestionContent } from "@/components/common/QuestionContent";
@@ -74,14 +78,6 @@ const POPULAR_SUBJECTS = [
   "GDCD",
   "Đề thi Tổng hợp",
 ];
-
-function toLocalDateTimeValue(value?: string | null): string {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  const pad = (part: number) => String(part).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
 
 export function CreateQuiz() {
   const navigate = useNavigate();
@@ -370,28 +366,28 @@ export function CreateQuiz() {
   };
 
   // Validate and Save
-  const handleSaveQuiz = async (status: "draft" | "published") => {
+  const handleSaveQuiz = async (status: "draft" | "published"): Promise<boolean> => {
     if (status === "published" && requiresSourceReview && !sourceReviewed) {
       toast.error("Vui lòng xác nhận đã rà soát câu hỏi, phương án và đáp án theo tài liệu gốc.");
       setCurrentStep(2);
-      return;
+      return false;
     }
     if (!title.trim()) {
       toast.error("Vui lòng nhập tiêu đề bài thi");
       setCurrentStep(3);
-      return;
+      return false;
     }
 
     if (!resolvedSubject) {
       toast.error("Vui lòng chọn hoặc nhập môn học / khối lớp");
       setCurrentStep(3);
-      return;
+      return false;
     }
 
     if (status === "published" && settings.opensAt && settings.closesAt && new Date(settings.closesAt).getTime() <= new Date(settings.opensAt).getTime()) {
       setPublishWindowError("Thời gian đóng đề phải sau thời gian mở đề.");
       setCurrentStep(3);
-      return;
+      return false;
     }
     setPublishWindowError("");
 
@@ -401,7 +397,7 @@ export function CreateQuiz() {
       if (!q.content.trim()) {
         toast.error(`Nội dung câu hỏi số ${i + 1} không được để trống`);
         setCurrentStep(1);
-        return;
+        return false;
       }
       const optionIds = q.options.map((option) => option.id);
       if (
@@ -412,17 +408,17 @@ export function CreateQuiz() {
       ) {
         toast.error(`Câu ${i + 1} cần có từ 2 đến 5 phương án hợp lệ, không trùng nhãn.`);
         setCurrentStep(1);
-        return;
+        return false;
       }
       if (!q.correctAnswers || q.correctAnswers.length === 0) {
         toast.error(`Vui lòng chọn đáp án đúng cho câu hỏi ${i + 1}`);
         setCurrentStep(1);
-        return;
+        return false;
       }
       if (q.correctAnswers.some((answer) => !optionIds.includes(answer))) {
         toast.error(`Đáp án đúng của câu ${i + 1} không có trong các phương án.`);
         setCurrentStep(1);
-        return;
+        return false;
       }
     }
 
@@ -495,9 +491,15 @@ export function CreateQuiz() {
           toast.warning("Đã lưu đề thi nhưng chưa giao được vào lớp. Bạn có thể giao lại trong Danh sách đề thi.");
         }
       }
-      navigate("/teacher/quizzes");
+      if (status === "published") {
+        window.setTimeout(() => navigate("/teacher/quizzes"), 700);
+      } else {
+        navigate("/teacher/quizzes");
+      }
+      return true;
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Không thể lưu đề thi. Vui lòng thử lại!");
+      return false;
     }
   };
 
@@ -546,80 +548,41 @@ export function CreateQuiz() {
             Lưu bản nháp
           </Button>
 
-          <Button
-            variant="primary"
+          <LoadingDoneButton438
             size="sm"
-            onClick={() => handleSaveQuiz("published")}
+            label={isEditing ? "Cập nhật & Xuất bản" : "Xuất bản đề thi"}
             disabled={requiresSourceReview && !sourceReviewed}
-            leftIcon={<CheckCircle2 className="h-4 w-4" />}
-          >
-            {isEditing ? "Cập nhật & Xuất bản" : "Xuất bản đề thi"}
-          </Button>
+            icon={<CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
+            onAction={() => handleSaveQuiz("published")}
+          />
         </div>
       </div>
 
       {requiresSourceReview && (
-        <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
-          <label className="flex cursor-pointer items-start gap-3 font-medium">
-            <input
-              type="checkbox"
-              checked={sourceReviewed}
-              onChange={(event) => setReviewedQuestions(event.target.checked ? questions : null)}
-              className="mt-0.5 h-4 w-4 accent-teal-700"
-            />
+        <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-800/60 dark:bg-amber-950/35 dark:text-amber-100">
+          <Checkbox433
+            checked={sourceReviewed}
+            onChange={(checked) => setReviewedQuestions(checked ? questions : null)}
+            className="items-start gap-3 font-medium"
+            boxClassName="mt-0.5"
+          >
             <span>Tôi đã đối chiếu toàn bộ câu hỏi, phương án và đáp án với tài liệu gốc; đã xử lý các cảnh báo trước khi xuất bản.</span>
-          </label>
-          <p className="mt-2 pl-7 text-xs">Nếu còn câu thiếu phương án hoặc đáp án, hãy quay lại bước bóc tách để bổ sung thủ công. Hệ thống không tự chọn đáp án thay bạn.</p>
+          </Checkbox433>
+          <p className="mt-2 pl-8 text-xs">Nếu còn câu thiếu phương án hoặc đáp án, hãy quay lại bước bóc tách để bổ sung thủ công. Hệ thống không tự chọn đáp án thay bạn.</p>
         </div>
       )}
 
       {/* 3-Step Wizard Navigation Tabs */}
-      <div className="grid grid-cols-3 gap-1 rounded-lg border theme-border theme-surface-muted p-1 text-xs font-semibold sm:text-sm">
-        <button
-          type="button"
-          onClick={() => setCurrentStep(1)}
-          className={`flex items-center justify-center gap-2 py-3 px-2 rounded-xl transition cursor-pointer ${
-            currentStep === 1
-              ? "theme-surface text-teal-700 shadow-xs font-bold"
-              : "theme-text-secondary theme-hover-text-primary"
-          }`}
-        >
-          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-teal-100 text-[11px] text-teal-700 font-mono font-bold">
-            1
-          </span>
-          <span className="truncate">1. Soạn câu hỏi ({questions.length})</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setCurrentStep(2)}
-          className={`flex items-center justify-center gap-2 py-3 px-2 rounded-xl transition cursor-pointer ${
-            currentStep === 2
-              ? "theme-surface text-teal-700 shadow-xs font-bold"
-              : "theme-text-secondary theme-hover-text-primary"
-          }`}
-        >
-          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-teal-100 text-[11px] text-teal-700 font-mono font-bold">
-            2
-          </span>
-          <span className="truncate">2. Xem trước đề thi</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setCurrentStep(3)}
-          className={`flex items-center justify-center gap-2 py-3 px-2 rounded-xl transition cursor-pointer ${
-            currentStep === 3
-              ? "theme-surface text-teal-700 shadow-xs font-bold"
-              : "theme-text-secondary theme-hover-text-primary"
-          }`}
-        >
-          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-teal-100 text-[11px] text-teal-700 font-mono font-bold">
-            3
-          </span>
-          <span className="truncate">3. Cấu hình phòng thi</span>
-        </button>
-      </div>
+      <SlidingTabs039
+        ariaLabel="Các bước tạo đề thi"
+        value={currentStep}
+        onChange={(step) => setCurrentStep(step)}
+        items={[
+          { value: 1, badge: 1, label: `Soạn câu hỏi (${questions.length})` },
+          { value: 2, badge: 2, label: "Xem trước đề thi" },
+          { value: 3, badge: 3, label: "Cấu hình phòng thi" },
+        ]}
+      />
 
       {/* STEP 1: SOẠN CÂU HỎI & TIÊU ĐỀ */}
       {currentStep === 1 && (
@@ -976,7 +939,7 @@ export function CreateQuiz() {
                     <select
                       value={subjectPreset}
                       onChange={(e) => setSubjectPreset(e.target.value)}
-                      className="h-10 w-full appearance-none rounded-xl border theme-border-strong theme-surface px-3.5 pl-10 pr-9 text-sm theme-text-primary shadow-xs focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:border-teal-600 cursor-pointer"
+                      className="theme-control min-h-11 w-full appearance-none rounded-xl border pl-10 pr-9 text-sm theme-text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       {POPULAR_SUBJECTS.map((subj) => (
                         <option key={subj} value={subj}>
@@ -985,10 +948,6 @@ export function CreateQuiz() {
                       ))}
                       <option value="custom">-- Môn khác (Tự nhập tay) --</option>
                     </select>
-
-                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 theme-text-muted">
-                      <ChevronDown className="h-4 w-4" />
-                    </div>
                   </div>
 
                   {subjectPreset === "custom" && (
@@ -1061,22 +1020,47 @@ export function CreateQuiz() {
                   <fieldset className="space-y-2 sm:col-span-2">
                     <legend className="text-sm font-medium theme-text-secondary">Phạm vi phát hành</legend>
                     <div className="grid gap-2 sm:grid-cols-2">
-                      <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border theme-border px-3 py-2 text-sm theme-text-primary"><input type="radio" name="publishScope" value="public" checked={(settings.publishScope ?? "public") === "public"} onChange={() => setSettings((current) => ({ ...current, publishScope: "public" }))} className="h-4 w-4 accent-teal-700" />Mọi học sinh</label>
-                      <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border theme-border px-3 py-2 text-sm theme-text-primary"><input type="radio" name="publishScope" value="class_only" checked={settings.publishScope === "class_only"} onChange={() => setSettings((current) => ({ ...current, publishScope: "class_only" }))} className="h-4 w-4 accent-teal-700" />Chỉ lớp được giao</label>
+                      <Radio433
+                        name="publishScope"
+                        value="public"
+                        checked={(settings.publishScope ?? "public") === "public"}
+                        onChange={() => setSettings((current) => ({ ...current, publishScope: "public" }))}
+                        className="min-h-11 w-full rounded-xl border theme-border px-3 py-2 text-sm theme-text-primary"
+                      >
+                        Mọi học sinh
+                      </Radio433>
+                      <Radio433
+                        name="publishScope"
+                        value="class_only"
+                        checked={settings.publishScope === "class_only"}
+                        onChange={() => setSettings((current) => ({ ...current, publishScope: "class_only" }))}
+                        className="min-h-11 w-full rounded-xl border theme-border px-3 py-2 text-sm theme-text-primary"
+                      >
+                        Chỉ lớp được giao
+                      </Radio433>
                     </div>
                   </fieldset>
-                  <Input label="Thời gian mở đề (Mở bài từ)" type="datetime-local" value={toLocalDateTimeValue(settings.opensAt)} onChange={(event) => { setPublishWindowError(""); setSettings((current) => ({ ...current, opensAt: event.target.value ? new Date(event.target.value).toISOString() : null })); }} />
-                  <Input label="Thời gian đóng đề (Đóng bài lúc)" type="datetime-local" value={toLocalDateTimeValue(settings.closesAt)} onChange={(event) => { setPublishWindowError(""); setSettings((current) => ({ ...current, closesAt: event.target.value ? new Date(event.target.value).toISOString() : null })); }} />
+                  <DateRangeField030
+                    label="Thời gian mở – đóng đề"
+                    startLabel="Mở bài từ"
+                    endLabel="Đóng bài lúc"
+                    opensAt={settings.opensAt}
+                    closesAt={settings.closesAt}
+                    onChange={({ opensAt, closesAt }) => {
+                      setPublishWindowError("");
+                      setSettings((current) => ({ ...current, opensAt, closesAt }));
+                    }}
+                  />
                   <Input label="Số lần làm tối đa" type="number" min={0} max={100} value={settings.maxAttempts} onChange={(event) => { const value = Number(event.target.value); setSettings((current) => ({ ...current, maxAttempts: Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : 0 })); }} helperText="0 = Không giới hạn lượt làm (tối đa 100)." />
                   <label className="space-y-1.5 text-sm font-medium theme-text-secondary">
                     <span>Hiển thị điểm</span>
-                    <select aria-label="Hiển thị điểm" value={settings.scoreVisibility ?? "immediate"} onChange={(event) => setSettings((current) => ({ ...current, scoreVisibility: event.target.value as QuizSettings["scoreVisibility"] }))} className="theme-control min-h-11 w-full rounded-lg border px-3.5 py-2.5 text-sm theme-text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary">
+                    <select aria-label="Hiển thị điểm" value={settings.scoreVisibility ?? "immediate"} onChange={(event) => setSettings((current) => ({ ...current, scoreVisibility: event.target.value as QuizSettings["scoreVisibility"] }))} className="theme-control min-h-11 w-full rounded-xl border px-3.5 py-2.5 text-sm theme-text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary">
                       <option value="immediate">Ngay sau khi nộp</option><option value="after_close">Sau khi đóng đề</option><option value="never">Không hiển thị</option>
                     </select>
                   </label>
                   <label className="space-y-1.5 text-sm font-medium theme-text-secondary">
                     <span>Hiển thị đáp án</span>
-                    <select aria-label="Hiển thị đáp án" value={settings.answerVisibility ?? "immediate"} onChange={(event) => setSettings((current) => ({ ...current, answerVisibility: event.target.value as QuizSettings["answerVisibility"] }))} className="theme-control min-h-11 w-full rounded-lg border px-3.5 py-2.5 text-sm theme-text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary">
+                    <select aria-label="Hiển thị đáp án" value={settings.answerVisibility ?? "immediate"} onChange={(event) => setSettings((current) => ({ ...current, answerVisibility: event.target.value as QuizSettings["answerVisibility"] }))} className="theme-control min-h-11 w-full rounded-xl border px-3.5 py-2.5 text-sm theme-text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary">
                       <option value="immediate">Ngay sau khi nộp</option><option value="after_close">Sau khi đóng đề</option><option value="never">Không hiển thị</option>
                     </select>
                   </label>
@@ -1220,9 +1204,9 @@ export function CreateQuiz() {
                             passPercentage: Number(e.target.value),
                           }))
                         }
-                        className="flex-1 accent-teal-600 cursor-pointer"
+                        className="flex-1 accent-primary cursor-pointer"
                       />
-                      <span className="font-mono font-bold text-sm text-teal-700 w-12 text-right">
+                      <span className="font-mono font-bold text-sm text-primary w-12 text-right">
                         {settings.passPercentage}%
                       </span>
                     </div>
@@ -1445,15 +1429,12 @@ export function CreateQuiz() {
                     Lưu bản nháp
                   </Button>
 
-                  <Button
-                    variant="primary"
-                    onClick={() => handleSaveQuiz("published")}
+                  <LoadingDoneButton438
+                    label={isEditing ? "Cập nhật & Xuất bản" : "Xuất bản bài thi ngay"}
                     disabled={requiresSourceReview && !sourceReviewed}
-                    leftIcon={<CheckCircle2 className="h-4 w-4" />}
-                    className="flex-1 sm:flex-none font-bold"
-                  >
-                    {isEditing ? "Cập nhật & Xuất bản" : "Xuất bản bài thi ngay"}
-                  </Button>
+                    icon={<CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
+                    onAction={() => handleSaveQuiz("published")}
+                  />
                 </div>
               </div>
             </CardContent>

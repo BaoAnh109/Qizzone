@@ -23,10 +23,12 @@ import { Badge } from "@/components/ui/Badge";
 import { Card, CardContent } from "@/components/ui/Card";
 import { Modal } from "@/components/ui/Modal";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { Select031 } from "@/components/ui/Select031";
 import { useToast } from "@/hooks/useToast";
 import { cn } from "@/lib/utils";
 
-type AccountTab = "teacher" | "student";
+type AccountTab = "teacher" | "student" | "admin";
 
 const ROLE_LABELS: Record<UserRole, string> = {
   student: "Học sinh",
@@ -98,7 +100,7 @@ export function AccountManagement() {
     if (showLoading) setIsLoading(true);
     setLoadError(null);
     try {
-      const data = await adminService.listAccountSummaries();
+      const data = await adminService.listAccountSummaries(undefined, true);
       setAccounts(Array.isArray(data) ? data : []);
     } catch {
       const message = "Không thể tải danh sách tài khoản. Vui lòng thử lại.";
@@ -112,7 +114,7 @@ export function AccountManagement() {
   useEffect(() => {
     let cancelled = false;
     void adminService
-      .listAccountSummaries()
+      .listAccountSummaries(undefined, true)
       .then((data) => {
         if (cancelled) return;
         setAccounts(Array.isArray(data) ? data : []);
@@ -138,6 +140,10 @@ export function AccountManagement() {
   );
   const studentCount = useMemo(
     () => accounts.filter((account) => effectiveRole(account) === "student").length,
+    [accounts],
+  );
+  const adminCount = useMemo(
+    () => accounts.filter((account) => effectiveRole(account) === "admin").length,
     [accounts],
   );
   const filteredAccounts = useMemo(() => {
@@ -377,6 +383,24 @@ export function AccountManagement() {
               {studentCount}
             </span>
           </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "admin"}
+            onClick={() => setActiveTab("admin")}
+            className={cn(
+              "inline-flex min-h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors cursor-pointer",
+              "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary",
+              activeTab === "admin"
+                ? "theme-surface theme-text-primary shadow-xs"
+                : "theme-text-secondary theme-hover-surface",
+            )}
+          >
+            <span>Quản trị</span>
+            <span className="rounded-full px-2 py-0.5 text-xs theme-surface-inset theme-text-secondary">
+              {adminCount}
+            </span>
+          </button>
         </div>
 
         <div className="w-full sm:max-w-sm">
@@ -425,12 +449,24 @@ export function AccountManagement() {
                 </thead>
                 <tbody className="divide-y theme-border">
                   {isLoading ? (
-                    <tr>
-                      <td colSpan={6} className="py-12 text-center theme-text-muted">
-                        <RefreshCw className="mx-auto mb-2 h-6 w-6 animate-spin" aria-hidden="true" />
-                        Đang tải danh sách tài khoản...
-                      </td>
-                    </tr>
+                    Array.from({ length: 4 }).map((_, index) => (
+                      <tr key={`acc-skel-${index}`} aria-hidden="true">
+                        <td className="px-5 py-4">
+                          <div className="flex items-center gap-3">
+                            <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
+                            <div className="space-y-2">
+                              <Skeleton className="h-4 w-32" />
+                              <Skeleton className="h-3 w-44" />
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-5 py-4"><Skeleton className="h-4 w-44" /></td>
+                        <td className="px-5 py-4"><Skeleton className="h-4 w-20" /></td>
+                        <td className="px-5 py-4"><Skeleton className="h-4 w-28" /></td>
+                        <td className="px-5 py-4"><Skeleton className="mx-auto h-6 w-24 rounded-full" /></td>
+                        <td className="px-5 py-4 text-right"><Skeleton className="ml-auto h-9 w-20 rounded-xl" /></td>
+                      </tr>
+                    ))
                   ) : filteredAccounts.length === 0 ? (
                     <tr>
                       <td colSpan={6} className="py-12 text-center theme-text-muted">
@@ -438,7 +474,9 @@ export function AccountManagement() {
                           ? "Không có tài khoản nào phù hợp với tìm kiếm."
                           : activeTab === "teacher"
                             ? "Chưa có tài khoản giáo viên."
-                            : "Chưa có tài khoản học sinh."}
+                            : activeTab === "admin"
+                              ? "Chưa có tài khoản quản trị."
+                              : "Chưa có tài khoản học sinh."}
                       </td>
                     </tr>
                   ) : (
@@ -478,11 +516,21 @@ export function AccountManagement() {
                           </td>
                           <td className="px-5 py-4 text-center">
                             <Badge
-                              variant={account.isBlocked ? "destructive" : "success"}
+                              variant={
+                                account.isBlocked
+                                  ? "destructive"
+                                  : account.approvalStatus === "pending"
+                                    ? "warning"
+                                    : "success"
+                              }
                               size="sm"
                               dot
                             >
-                              {account.isBlocked ? "Đã bị khóa" : "Đang hoạt động"}
+                              {account.isBlocked
+                                ? "Đã bị khóa"
+                                : account.approvalStatus === "pending"
+                                  ? "Chờ duyệt"
+                                  : "Đang hoạt động"}
                             </Badge>
                           </td>
                           <td className="px-5 py-4 text-right">
@@ -574,9 +622,20 @@ export function AccountManagement() {
         }
       >
         {detailLoading ? (
-          <div className="py-12 text-center text-sm theme-text-muted">
-            <RefreshCw className="mx-auto mb-2 h-6 w-6 animate-spin" aria-hidden="true" />
-            Đang tải chi tiết tài khoản...
+          <div className="space-y-4 py-4" role="status" aria-label="Đang tải chi tiết tài khoản">
+            <div className="flex items-center gap-3">
+              <Skeleton className="h-12 w-12 shrink-0 rounded-full" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-4 w-44" />
+                <Skeleton className="h-3 w-56" />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <Skeleton className="h-20 rounded-xl" />
+              <Skeleton className="h-20 rounded-xl" />
+              <Skeleton className="h-20 rounded-xl" />
+            </div>
+            <Skeleton className="h-24 w-full rounded-xl" />
           </div>
         ) : detailError ? (
           <div className="space-y-3 py-8 text-center">
@@ -793,17 +852,13 @@ export function AccountManagement() {
                   <label htmlFor="account-role" className="text-xs font-semibold theme-text-secondary">
                     Vai trò
                   </label>
-                  <select
+                  <Select031
                     id="account-role"
-                    aria-label="Vai trò"
-                    className="theme-control min-h-11 w-full rounded-lg border theme-border px-3 text-sm theme-text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                    ariaLabel="Vai trò"
                     value={roleDraft}
-                    onChange={(event) => setRoleDraft(event.target.value as UserRole)}
-                  >
-                    {ROLE_OPTIONS.map((role) => (
-                      <option key={role} value={role}>{ROLE_LABELS[role]}</option>
-                    ))}
-                  </select>
+                    options={ROLE_OPTIONS.map((role) => ({ value: role, label: ROLE_LABELS[role] }))}
+                    onChange={(val) => setRoleDraft(val)}
+                  />
                 </div>
                 <Button
                   size="sm"

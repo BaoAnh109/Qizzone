@@ -23,20 +23,21 @@ export interface ButtonProps
 }
 
 const variantStyles: Record<ButtonVariant, string> = {
-  primary: "theme-button-primary shadow-xs hover:shadow-sm focus-visible:ring-primary",
-  default: "theme-button-default shadow-xs focus-visible:ring-primary",
-  secondary: "theme-button-secondary focus-visible:ring-primary",
-  outline: "theme-button-outline focus-visible:ring-primary",
-  destructive: "theme-button-destructive shadow-xs focus-visible:ring-rose-500",
-  ghost: "theme-button-ghost focus-visible:ring-primary",
+  primary:
+    "theme-button-primary shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_4px_12px_-2px_rgba(17,61,122,0.28)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_6px_18px_-3px_rgba(17,61,122,0.36)] active:scale-[0.98] focus-visible:ring-primary",
+  default: "theme-button-default shadow-xs active:scale-[0.98] focus-visible:ring-primary",
+  secondary: "theme-button-secondary active:scale-[0.98] focus-visible:ring-primary",
+  outline: "theme-button-outline active:scale-[0.98] focus-visible:ring-primary",
+  destructive: "theme-button-destructive shadow-xs active:scale-[0.98] focus-visible:ring-rose-500",
+  ghost: "theme-button-ghost active:scale-[0.98] focus-visible:ring-primary",
   link:
     "theme-link min-h-11 rounded-md px-2 underline-offset-4 hover:underline focus-visible:ring-primary font-medium",
 };
 
 const sizeStyles: Record<ButtonSize, string> = {
-  sm: "h-9 px-3 text-xs gap-1.5 rounded-md",
-  md: "h-11 px-4 text-sm gap-2 rounded-lg",
-  lg: "h-12 px-6 text-base gap-2 rounded-lg",
+  sm: "h-9 px-3 text-xs gap-1.5 rounded-xl",
+  md: "h-11 px-4 text-sm gap-2 rounded-2xl",
+  lg: "h-12 px-6 text-base gap-2 rounded-2xl",
 };
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(

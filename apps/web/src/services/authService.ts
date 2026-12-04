@@ -175,6 +175,23 @@ export const supabaseAuthService = {
   },
 
   async loginWithGoogle(redirectPath?: string | null) {
+    if (typeof window !== 'undefined' && import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY) {
+      try {
+        const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/auth/v1/settings`, {
+          headers: { apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY },
+        });
+        if (res.ok) {
+          const settings = (await res.json()) as { external?: { google?: boolean } };
+          if (settings?.external?.google === false) {
+            throw new Error('Đăng nhập Google chưa được bật trên hệ thống.');
+          }
+        }
+      } catch (err) {
+        if (err instanceof Error && err.message.includes('chưa được bật')) {
+          throw err;
+        }
+      }
+    }
     const safeRedirect =
       redirectPath && redirectPath.startsWith('/') && !redirectPath.startsWith('//')
         ? redirectPath

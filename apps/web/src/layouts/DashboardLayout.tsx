@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import Sidebar from "@/components/common/Sidebar";
 import Navbar from "@/components/common/Navbar";
+import { ScrollToTopButton } from "@/components/common/ScrollToTopButton";
 
 export function DashboardLayout() {
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const { pathname } = useLocation();
 
   return (
     <div className="app-shell flex min-h-screen">
@@ -21,9 +23,12 @@ export function DashboardLayout() {
         />
 
         <main className="dashboard-main flex-1">
-          <Outlet />
+          <div key={pathname} className="animate-fade-up">
+            <Outlet />
+          </div>
         </main>
       </div>
+      <ScrollToTopButton />
     </div>
   );
 }

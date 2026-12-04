@@ -4,6 +4,7 @@ import { Archive, BookOpen, Check, Copy, Plus, Users } from "lucide-react";
 import type { Classroom } from "@qizzone/domain";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
+import { CardGridSkeleton } from "@/components/ui/Skeleton";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
@@ -136,9 +137,7 @@ export function Classes() {
       </div>
 
       {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Đang tải lớp học">
-          {[0, 1, 2].map((item) => <Card key={item} aria-hidden="true"><CardContent className="space-y-4 p-5"><div className="h-5 w-2/3 animate-pulse rounded theme-surface-muted" /><div className="h-4 w-1/2 animate-pulse rounded theme-surface-muted" /><div className="h-12 animate-pulse rounded theme-surface-muted" /></CardContent></Card>)}
-        </div>
+        <CardGridSkeleton count={3} label="Đang tải lớp học" />
       ) : visibleClassrooms.length === 0 ? (
         <Card><CardContent className="p-8 text-center">
           <BookOpen className="mx-auto mb-3 h-9 w-9 theme-text-muted" aria-hidden="true" />

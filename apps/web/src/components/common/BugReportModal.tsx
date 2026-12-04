@@ -176,7 +176,7 @@ export function BugReportModal({
               value={category}
               onChange={(e) => setCategory(e.target.value as BugReportCategory)}
               disabled={isSubmitting}
-              className="theme-control min-h-11 w-full rounded-lg border px-3 text-sm transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+              className="theme-control min-h-11 w-full rounded-xl border px-3 text-sm transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
             >
               {CATEGORY_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -198,7 +198,7 @@ export function BugReportModal({
               value={severity}
               onChange={(e) => setSeverity(e.target.value as BugReportSeverity)}
               disabled={isSubmitting}
-              className="theme-control min-h-11 w-full rounded-lg border px-3 text-sm transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+              className="theme-control min-h-11 w-full rounded-xl border px-3 text-sm transition-all focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
             >
               {SEVERITY_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>

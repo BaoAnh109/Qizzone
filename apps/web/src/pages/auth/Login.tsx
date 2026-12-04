@@ -185,8 +185,8 @@ export function Login() {
 
       {/* Backend / General Error Alert */}
       {(authError || configurationError) && (
-        <div className="flex items-start gap-2 rounded-md border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
-          <AlertCircle className="h-4 w-4 text-rose-600 shrink-0" />
+        <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-200">
+          <AlertCircle className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
           <span>{getFriendlyAuthError((authError || configurationError)!)}</span>
         </div>
       )}
@@ -225,7 +225,7 @@ export function Login() {
         />
 
         <div className="-mt-2 flex justify-end">
-          <Button type="button" variant="link" size="sm" className="min-h-8 text-xs" isLoading={isResetting} onClick={() => void handleResetPassword()}>
+          <Button type="button" variant="link" size="sm" className="min-h-8 text-xs no-underline hover:underline" isLoading={isResetting} onClick={() => void handleResetPassword()}>
             Quên mật khẩu?
           </Button>
         </div>
@@ -262,7 +262,7 @@ export function Login() {
         Chưa có tài khoản?{" "}
         <Link
           to={redirect ? `/register?redirect=${encodeURIComponent(redirect)}` : "/register"}
-          className="font-semibold text-blue-700 hover:text-blue-800"
+          className="theme-link font-semibold hover:underline"
         >
           Tạo tài khoản
         </Link>

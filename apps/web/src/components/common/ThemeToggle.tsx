@@ -24,7 +24,7 @@ export function ThemeToggle({ variant = "full", className }: ThemeToggleProps) {
         title={isDark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối"}
         onClick={toggleTheme}
         className={cn(
-          "theme-toggle-compact flex h-11 w-11 items-center justify-center rounded-full border theme-border theme-surface-raised theme-text-secondary shadow-xs transition-colors theme-hover-surface focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary",
+          "theme-toggle-compact flex h-11 w-11 items-center justify-center rounded-full border theme-border theme-surface-raised theme-text-secondary shadow-xs transition-transform active:scale-95 theme-hover-surface focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary",
           className
         )}
       >

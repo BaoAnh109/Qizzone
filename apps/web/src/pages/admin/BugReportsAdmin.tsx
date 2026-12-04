@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Card, CardContent } from "@/components/ui/Card";
+import { ListSkeleton } from "@/components/ui/Skeleton";
 import { Badge, type BadgeVariant } from "@/components/ui/Badge";
 import { useToast } from "@/hooks/useToast";
 import { cn } from "@/lib/utils";
@@ -361,11 +362,7 @@ export function BugReportsAdmin() {
       </div>
 
       {isLoading && reports.length === 0 ? (
-        <Card>
-          <CardContent className="py-12 text-center text-sm theme-text-muted">
-            Đang tải danh sách báo lỗi...
-          </CardContent>
-        </Card>
+        <ListSkeleton count={4} label="Đang tải danh sách báo lỗi" />
       ) : loadError ? (
         <Card>
           <CardContent className="py-10 text-center space-y-3">

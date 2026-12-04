@@ -1,0 +1,155 @@
+/* Lucian UX/UI Prompt #031 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#031 */
+.u031-f {
+  position: relative;
+  width: 100%;
+}
+
+.u031-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--ux-line-2);
+  border-radius: 12px;
+  background: var(--ux-surface);
+  color: var(--ux-ink);
+  text-align: left;
+  font-size: 14px;
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.2s var(--ux-ease), box-shadow 0.25s var(--ux-ease), background-color 0.25s;
+}
+
+.u031-btn:hover:not(:disabled) {
+  border-color: var(--ux-ink-3);
+}
+
+.u031-btn:focus-visible,
+.u031-f.is-open .u031-btn[aria-expanded="true"] {
+  outline: 0;
+  border-color: var(--ux-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ux-accent) 16%, transparent);
+}
+
+.u031-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.u031-v {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.u031-v b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.u031-car {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: var(--ux-ink-3);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.45s var(--ux-spring);
+}
+
+.u031-btn[aria-expanded="true"] .u031-car {
+  transform: rotate(180deg);
+}
+
+.u031-list {
+  position: fixed;
+  z-index: 9999;
+  margin: 0;
+  padding: 5px;
+  list-style: none;
+  border-radius: 16px;
+  background: var(--ux-surface);
+  box-shadow: 0 0 0 1px var(--ux-line-2), 0 24px 48px -20px var(--ux-shadow-strong);
+  transform-origin: 50% 0;
+  outline: none;
+  opacity: 0;
+  transform: translateY(-6px) scaleY(0.92);
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s var(--ux-ease), transform 0.4s var(--ux-spring), visibility 0s 0.4s;
+}
+
+.u031-list.is-up {
+  transform-origin: 50% 100%;
+  transform: translateY(6px) scaleY(0.92);
+}
+
+.u031-list.is-open {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.2s var(--ux-ease), transform 0.45s var(--ux-spring);
+}
+
+.u031-hl {
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  top: 5px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--ux-surface-2);
+  transform: translateY(calc(var(--i, 0) * 40px));
+  transition: transform 0.35s var(--ux-spring);
+  pointer-events: none;
+}
+
+.u031-o {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 11px;
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ux-ink);
+}
+
+.u031-o[aria-selected="true"] {
+  font-weight: 650;
+  color: var(--ux-accent);
+}
+
+.u031-ck {
+  margin-left: auto;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: var(--ux-accent);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.2s, transform 0.4s var(--ux-spring);
+}
+
+.u031-o[aria-selected="true"] .u031-ck {
+  opacity: 1;
+  transform: none;
+}

@@ -10,6 +10,7 @@ import { AccountSettingsModal } from "@/components/common/AccountSettingsModal";
 import { BugReportModal } from "@/components/common/BugReportModal";
 import { NotificationBell } from "@/components/common/NotificationBell";
 import { ThemeToggle } from "@/components/common/ThemeToggle";
+import { Breadcrumb415, type BreadcrumbStep } from "@/components/common/Breadcrumb415";
 
 interface NavbarProps {
   onToggleMobileSidebar?: () => void;
@@ -127,6 +128,40 @@ export function Navbar({ onToggleMobileSidebar }: NavbarProps) {
     return "Tổng quan";
   };
 
+  const getBreadcrumbSteps = (): BreadcrumbStep[] => {
+    const path = location.pathname;
+    const title = getPageTitle();
+    const homePath = user?.role === "admin" ? "/admin/accounts" : user?.role === "teacher" ? "/teacher" : "/student";
+    const steps: BreadcrumbStep[] = [{ label: "Trang chủ", path: homePath }];
+
+    if (path.startsWith("/teacher")) {
+      if (path !== "/teacher") {
+        steps.push({ label: "Giáo viên", path: "/teacher" });
+      }
+      if (path.startsWith("/teacher/classes/")) {
+        steps.push({ label: "Quản lý lớp học", path: "/teacher/classes" });
+      } else if (path.includes("/review") || path.includes("/results") || path.startsWith("/teacher/edit-quiz/")) {
+        steps.push({ label: "Danh sách đề", path: "/teacher/quizzes" });
+      }
+    } else if (path.startsWith("/student")) {
+      if (path !== "/student") {
+        steps.push({ label: "Học sinh", path: "/student" });
+      }
+      if (path.startsWith("/student/classes/")) {
+        steps.push({ label: "Lớp học của tôi", path: "/student/classes" });
+      } else if (path.startsWith("/student/practice/")) {
+        steps.push({ label: "Lịch sử luyện tập", path: "/student/practice" });
+      }
+    } else if (path.startsWith("/admin")) {
+      if (path !== "/admin/accounts") {
+        steps.push({ label: "Quản trị", path: "/admin/accounts" });
+      }
+    }
+
+    steps.push({ label: title, path });
+    return steps;
+  };
+
   const teacherRequestStatus = user?.teacherRequestStatus || "none";
   const canSwitchToTeacher = user?.role === "student" && user.baseRole === "student" && teacherRequestStatus === "approved";
   const canSwitchToStudent = user?.role === "teacher" && user.baseRole === "student" && teacherRequestStatus === "approved";
@@ -146,16 +181,14 @@ export function Navbar({ onToggleMobileSidebar }: NavbarProps) {
                 <Menu className="h-5 w-5" />
               </button>
             )}
-            <div className="flex min-w-0 items-center gap-2">
-              <span className="hidden text-xs font-medium theme-text-muted sm:inline">{roleLabel(user?.role)}</span>
-              <span aria-hidden="true" className="hidden text-xs theme-text-muted sm:inline">/</span>
-              <h2 className="truncate font-display text-sm font-semibold theme-text-primary leading-none sm:text-base">{getPageTitle()}</h2>
+            <div className="min-w-0 flex-1">
+              <Breadcrumb415 steps={getBreadcrumbSteps()} />
             </div>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
             <div className="flex items-center gap-0.5 rounded-full border theme-border theme-surface-muted p-1">
-              <ThemeToggle />
+              <ThemeToggle variant="compact" className="h-9 w-9 border-0! bg-transparent! shadow-none!" />
               {(user?.role === "student" || user?.role === "teacher") && (
                 <button
                   type="button"

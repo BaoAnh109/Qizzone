@@ -4,6 +4,7 @@ import { ArrowLeft, BookOpen, CalendarClock, GraduationCap, Play, RotateCcw, Use
 import type { Classroom, StudentAssignmentItem } from "@qizzone/domain";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
+import { PageSkeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/hooks/useToast";
 import { classroomService } from "@/services/classroomService";
 
@@ -110,7 +111,7 @@ export function ClassDetail() {
     return classAssignments.filter((item) => item.status === statusFilter);
   }, [classAssignments, statusFilter]);
 
-  if (loading) return <Card><CardContent className="p-6 text-sm theme-text-secondary">Đang tải lớp học…</CardContent></Card>;
+  if (loading) return <PageSkeleton label="Đang tải lớp học" />;
   if (error || !classroom) return <div className="space-y-4"><Link to="/student/classes" className="inline-flex min-h-11 items-center gap-2 font-semibold text-blue-700"><ArrowLeft className="h-4 w-4" aria-hidden="true" />Lớp học của tôi</Link><Card><CardContent className="p-6 text-sm theme-text-secondary">{error || "Không tìm thấy lớp học."}</CardContent></Card></div>;
 
   return (

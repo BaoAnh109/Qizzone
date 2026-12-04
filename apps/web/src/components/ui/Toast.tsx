@@ -31,17 +31,31 @@ const typeStyles: Record<ToastType, string> = {
   info: "theme-status-accent",
 };
 
+const statusDot: Record<ToastType, string> = {
+  success: "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.65)]",
+  error: "bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.65)]",
+  warning: "bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.65)]",
+  info: "bg-sky-500 shadow-[0_0_8px_rgba(14,165,233,0.65)]",
+};
+
 export function Toast({ toast, onDismiss }: ToastProps) {
   return (
     <div
       role="alert"
       className={cn(
-        "pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-lg border p-4 shadow-lg",
+        "pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border p-4 backdrop-blur-md",
+        "shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_12px_32px_-8px_rgba(15,23,42,0.16)]",
         "animate-in slide-in-from-top-2 sm:slide-in-from-bottom-2 duration-200 transition-all",
         typeStyles[toast.type]
       )}
     >
-      <div className="mt-0.5">{icons[toast.type]}</div>
+      <div className="relative mt-0.5 shrink-0">
+        {icons[toast.type]}
+        <span
+          aria-hidden="true"
+          className={cn("absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full", statusDot[toast.type])}
+        />
+      </div>
 
       <div className="flex-1 min-w-0">
         {toast.title && (

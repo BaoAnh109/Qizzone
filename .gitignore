@@ -51,3 +51,5 @@ test-results/
 blob-report/
 playwright/.cache/
 tests/e2e/.auth/
+.vercel
+.env*

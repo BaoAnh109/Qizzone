@@ -24,6 +24,7 @@ import type {
   LatePolicy,
   TeacherQuizTrackingResult,
 } from "@qizzone/domain";
+import { ListSkeleton, PageSkeleton } from "@/components/ui/Skeleton";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
 import { ConfirmModal } from "@/components/ui/ConfirmModal";
@@ -420,7 +421,7 @@ export function ClassDetail() {
     toast.success("Đã xuất sổ điểm lớp học.");
   };
 
-  if (loading) return <Card><CardContent className="p-6 text-sm theme-text-secondary">Đang tải lớp học…</CardContent></Card>;
+  if (loading) return <PageSkeleton label="Đang tải lớp học" />;
   if (loadError || !detail) {
     return (
       <div className="space-y-4">
@@ -731,7 +732,7 @@ export function ClassDetail() {
           {assignments.length === 0 || activeMembers.length === 0 ? (
             <Card><CardContent className="p-8 text-center text-sm theme-text-secondary">Cần có học sinh và bài tập đã giao để hiển thị sổ điểm.</CardContent></Card>
           ) : gradebookLoading ? (
-            <Card><CardContent className="p-8 text-center text-sm theme-text-secondary">Đang tải dữ liệu sổ điểm…</CardContent></Card>
+            <ListSkeleton count={4} label="Đang tải dữ liệu sổ điểm" />
           ) : (
             <div className="overflow-x-auto rounded-xl border theme-border theme-surface">
               <table className="w-full text-left text-xs">
@@ -932,7 +933,7 @@ export function ClassDetail() {
               <select
                 value={assignQuizId}
                 onChange={(event) => setAssignQuizId(event.target.value)}
-                className="theme-control min-h-11 w-full rounded-lg border px-3.5 py-2.5 text-sm theme-text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+                className="theme-control min-h-11 w-full rounded-xl border px-3.5 py-2.5 text-sm theme-text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
               >
                 {publishedQuizzes.map((q) => (
                   <option key={q.id} value={q.id}>{q.title} ({q.code})</option>
@@ -949,7 +950,7 @@ export function ClassDetail() {
             <select
               value={assignLatePolicy}
               onChange={(event) => setAssignLatePolicy(event.target.value as LatePolicy)}
-              className="theme-control min-h-11 w-full rounded-lg border px-3.5 py-2.5 text-sm theme-text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+              className="theme-control min-h-11 w-full rounded-xl border px-3.5 py-2.5 text-sm theme-text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
             >
               <option value="block_after_due">Chặn sau hạn nộp</option>
               <option value="allow_late">Cho phép nộp muộn</option>

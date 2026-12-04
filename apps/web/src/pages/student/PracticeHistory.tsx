@@ -4,6 +4,7 @@ import { ArrowLeft, History, Play, RefreshCw } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
+import { ListSkeleton } from "@/components/ui/Skeleton";
 import { useAuthStore } from "@/store/authStore";
 import { usePracticeStore } from "@/store/practiceStore";
 
@@ -54,7 +55,7 @@ export function PracticeHistory() {
       </div>
 
       {isInitialLoading ? (
-        <Card><CardContent className="p-6 text-center text-sm theme-text-muted">Đang tải lịch sử luyện tập…</CardContent></Card>
+        <ListSkeleton count={4} label="Đang tải lịch sử luyện tập" />
       ) : showInitialError ? (
         <Card className="border-rose-200">
           <CardContent className="flex flex-col items-center gap-3 p-6 text-center">

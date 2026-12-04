@@ -42,8 +42,8 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
               : undefined
           }
           className={cn(
-            "theme-control w-full rounded-lg border px-3.5 py-2.5 text-base sm:text-sm theme-placeholder-muted",
-            "transition-colors duration-150",
+            "theme-control w-full rounded-xl border px-3.5 py-2.5 text-base sm:text-sm theme-placeholder-muted",
+            "transition-all duration-150",
             "focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)]",
             error
               ? "border-[var(--status-danger-border)] focus-visible:border-[var(--status-danger-foreground)] focus-visible:ring-[var(--status-danger-foreground)] text-[var(--status-danger-foreground)]"

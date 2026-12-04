@@ -64,28 +64,28 @@ export function TeacherDashboard() {
       value: quizzes.length.toString(),
       change: `${publishedCount} đề đang mở thi`,
       icon: FileQuestion,
-      color: "text-blue-700 bg-blue-50 border-blue-100",
+      color: "text-blue-700 bg-blue-50 border-blue-100 dark:text-blue-300 dark:bg-blue-950/40 dark:border-blue-800/50",
     },
     {
       title: "Lớp học đang quản lý",
       value: classrooms.length.toString(),
       change: `${totalStudentsInClasses} học sinh`,
       icon: School,
-      color: "text-indigo-700 bg-indigo-50 border-indigo-100",
+      color: "text-indigo-700 bg-indigo-50 border-indigo-100 dark:text-indigo-300 dark:bg-indigo-950/40 dark:border-indigo-800/50",
     },
     {
       title: "Lượt học sinh nộp bài",
       value: totalSubmissions.toString(),
       change: "Chấm điểm tự động",
       icon: Users,
-      color: "text-emerald-600 bg-emerald-50 border-emerald-100",
+      color: "text-emerald-600 bg-emerald-50 border-emerald-100 dark:text-emerald-300 dark:bg-emerald-950/40 dark:border-emerald-800/50",
     },
     {
       title: "Phòng thi đang mở",
       value: publishedCount.toString(),
       change: "Sẵn sàng đón thí sinh",
       icon: CheckSquare,
-      color: "text-amber-700 bg-amber-50 border-amber-100",
+      color: "text-amber-700 bg-amber-50 border-amber-100 dark:text-amber-300 dark:bg-amber-950/40 dark:border-amber-800/50",
     },
   ];
 

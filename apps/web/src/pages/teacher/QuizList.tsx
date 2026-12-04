@@ -26,18 +26,12 @@ import { Textarea } from "@/components/ui/Textarea";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
+import { Checkbox433 } from "@/components/ui/Selection433";
+import { DateRangeField030 } from "@/components/common/DateRangeField030";
 import { useToast } from "@/hooks/useToast";
 import type { Quiz, QuizSettings, QuizStatus } from "@/types/quiz";
 import type { Classroom, LatePolicy } from "@qizzone/domain";
 import { classroomService } from "@/services/classroomService";
-
-function toLocalDateTimeValue(value?: string | null): string {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  const pad = (part: number) => String(part).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
 
 export function QuizList() {
   const navigate = useNavigate();
@@ -584,17 +578,16 @@ export function QuizList() {
                 <div className="max-h-52 space-y-1 overflow-y-auto rounded-xl border theme-border p-2">
                   {classrooms.map((classroom) => {
                     const checkboxId = `assign-class-${classroom.id}`;
-                    return <label key={classroom.id} htmlFor={checkboxId} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 theme-hover-surface">
-                      <input
-                        id={checkboxId}
-                        type="checkbox"
-                        checked={selectedClassroomIds.includes(classroom.id)}
-                        onChange={(event) => setSelectedClassroomIds((current) => event.target.checked ? [...current, classroom.id] : current.filter((id) => id !== classroom.id))}
-                        className="h-4 w-4 rounded accent-teal-700"
-                      />
+                    return <Checkbox433
+                      key={classroom.id}
+                      id={checkboxId}
+                      checked={selectedClassroomIds.includes(classroom.id)}
+                      onChange={(checked) => setSelectedClassroomIds((current) => checked ? [...current, classroom.id] : current.filter((id) => id !== classroom.id))}
+                      className="min-h-11 w-full rounded-xl px-3 py-2 theme-hover-surface"
+                    >
                       <span className="text-sm font-medium theme-text-primary">{classroom.name}</span>
                       <span className="ml-auto text-xs theme-text-muted">{classroom.memberCount} học sinh</span>
-                    </label>;
+                    </Checkbox433>;
                   })}
                 </div>
               )}
@@ -605,7 +598,7 @@ export function QuizList() {
             </div>
             <label className="block space-y-1.5 text-sm font-medium theme-text-secondary">
               <span>Chính sách nộp muộn</span>
-              <select value={assignmentLatePolicy} onChange={(event) => setAssignmentLatePolicy(event.target.value as LatePolicy)} className="theme-control min-h-11 w-full rounded-lg border px-3.5 py-2.5 text-sm theme-text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary">
+              <select value={assignmentLatePolicy} onChange={(event) => setAssignmentLatePolicy(event.target.value as LatePolicy)} className="theme-control min-h-11 w-full rounded-xl border px-3.5 py-2.5 text-sm theme-text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary">
                 <option value="block_after_due">Chặn sau hạn nộp</option>
                 <option value="allow_late">Cho phép nộp muộn</option>
               </select>
@@ -658,38 +651,45 @@ export function QuizList() {
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="space-y-1.5 text-sm font-medium theme-text-secondary sm:col-span-2">
               <span>Phạm vi phát hành</span>
-              <select aria-label="Phạm vi phát hành" value={publishSettingsDraft.publishScope ?? "public"} onChange={(event) => setPublishSettingsDraft((current) => ({ ...current, publishScope: event.target.value as QuizSettings["publishScope"] }))} className="theme-control min-h-11 w-full rounded-lg border px-3.5 py-2.5 text-sm theme-text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary">
+              <select aria-label="Phạm vi phát hành" value={publishSettingsDraft.publishScope ?? "public"} onChange={(event) => setPublishSettingsDraft((current) => ({ ...current, publishScope: event.target.value as QuizSettings["publishScope"] }))} className="theme-control min-h-11 w-full rounded-xl border px-3.5 py-2.5 text-sm theme-text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary">
                 <option value="public">Công khai bằng mã hoặc đường dẫn</option>
                 <option value="class_only">Chỉ lớp được giao</option>
               </select>
             </label>
-            <Input label="Thời gian mở đề" type="datetime-local" value={toLocalDateTimeValue(publishSettingsDraft.opensAt)} onChange={(event) => setPublishSettingsDraft((current) => ({ ...current, opensAt: event.target.value ? new Date(event.target.value).toISOString() : null }))} />
-            <Input label="Thời gian đóng đề" type="datetime-local" value={toLocalDateTimeValue(publishSettingsDraft.closesAt)} onChange={(event) => setPublishSettingsDraft((current) => ({ ...current, closesAt: event.target.value ? new Date(event.target.value).toISOString() : null }))} />
+            <DateRangeField030
+              label="Thời gian mở – đóng đề"
+              startLabel="Mở bài từ"
+              endLabel="Đóng bài lúc"
+              opensAt={publishSettingsDraft.opensAt}
+              closesAt={publishSettingsDraft.closesAt}
+              onChange={({ opensAt, closesAt }) =>
+                setPublishSettingsDraft((current) => ({ ...current, opensAt, closesAt }))
+              }
+            />
             <Input label="Số lần làm" type="number" min={0} max={100} helperText="0 = Không giới hạn lượt làm (tối đa 100)." value={publishSettingsDraft.maxAttempts ?? 0} onChange={(event) => setPublishSettingsDraft((current) => ({ ...current, maxAttempts: Math.max(0, Number(event.target.value) || 0) }))} />
             <label className="space-y-1.5 text-sm font-medium theme-text-secondary">
               <span>Hiển thị điểm</span>
-              <select aria-label="Hiển thị điểm" value={publishSettingsDraft.scoreVisibility ?? "immediate"} onChange={(event) => setPublishSettingsDraft((current) => ({ ...current, scoreVisibility: event.target.value as QuizSettings["scoreVisibility"] }))} className="theme-control min-h-11 w-full rounded-lg border px-3.5 py-2.5 text-sm theme-text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary">
+              <select aria-label="Hiển thị điểm" value={publishSettingsDraft.scoreVisibility ?? "immediate"} onChange={(event) => setPublishSettingsDraft((current) => ({ ...current, scoreVisibility: event.target.value as QuizSettings["scoreVisibility"] }))} className="theme-control min-h-11 w-full rounded-xl border px-3.5 py-2.5 text-sm theme-text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary">
                 <option value="immediate">Ngay sau khi nộp</option><option value="after_close">Sau khi đóng đề</option><option value="never">Không hiển thị</option>
               </select>
             </label>
             <label className="space-y-1.5 text-sm font-medium theme-text-secondary">
               <span>Hiển thị đáp án</span>
-              <select aria-label="Hiển thị đáp án" value={publishSettingsDraft.answerVisibility ?? "immediate"} onChange={(event) => setPublishSettingsDraft((current) => ({ ...current, answerVisibility: event.target.value as QuizSettings["answerVisibility"] }))} className="theme-control min-h-11 w-full rounded-lg border px-3.5 py-2.5 text-sm theme-text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary">
+              <select aria-label="Hiển thị đáp án" value={publishSettingsDraft.answerVisibility ?? "immediate"} onChange={(event) => setPublishSettingsDraft((current) => ({ ...current, answerVisibility: event.target.value as QuizSettings["answerVisibility"] }))} className="theme-control min-h-11 w-full rounded-xl border px-3.5 py-2.5 text-sm theme-text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary">
                 <option value="immediate">Ngay sau khi nộp</option><option value="after_close">Sau khi đóng đề</option><option value="never">Không hiển thị</option>
               </select>
             </label>
-            <label className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50/40 p-3.5 cursor-pointer sm:col-span-2">
-              <input
-                type="checkbox"
-                checked={Boolean(publishSettingsDraft.antiCheatEnabled)}
-                onChange={(event) => setPublishSettingsDraft((current) => ({ ...current, antiCheatEnabled: event.target.checked }))}
-                className="mt-0.5 h-4 w-4 rounded-sm text-amber-700 focus:ring-amber-600 cursor-pointer"
-              />
+            <Checkbox433
+              checked={Boolean(publishSettingsDraft.antiCheatEnabled)}
+              onChange={(checked) => setPublishSettingsDraft((current) => ({ ...current, antiCheatEnabled: checked }))}
+              className="w-full items-start rounded-xl border border-amber-200 bg-amber-50/40 p-3.5 sm:col-span-2 dark:border-amber-800/60 dark:bg-amber-950/30"
+              boxClassName="mt-0.5"
+            >
               <div>
                 <p className="text-sm font-semibold theme-text-primary">Giám sát chuyển tab / rời màn hình (Chống gian lận)</p>
                 <p className="text-xs theme-text-muted">Mặc định tắt. Khi bật, hệ thống cảnh báo và ghi nhận số lần học sinh rời màn hình.</p>
               </div>
-            </label>
+            </Checkbox433>
           </div>
         </Modal>
       )}

@@ -10,6 +10,8 @@ import {
   AlertCircle,
   Check,
   KeyRound,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { useAuthStore } from "@/store/authStore";
 import { Button } from "@/components/ui/Button";
@@ -33,6 +35,8 @@ export function Register() {
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
   const [otpCode, setOtpCode] = useState("");
   const [otpCooldown, setOtpCooldown] = useState(0);
+  const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+  const [isConfirmVisible, setIsConfirmVisible] = useState(false);
 
   useEffect(() => {
     if (otpCooldown <= 0) return;
@@ -145,20 +149,20 @@ export function Register() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight theme-text-primary">
           Tạo tài khoản
         </h1>
-        <p className="mt-1.5 text-sm theme-text-muted">
+        <p className="mt-1 text-sm theme-text-muted">
           Đăng ký yêu cầu xác thực mã OTP gửi qua email để kích hoạt tài khoản. Tài khoản mới sẽ bắt đầu ở vai trò học sinh.
         </p>
       </div>
 
       {/* Backend / General Error Alert */}
       {authError && (
-        <div className="flex items-start gap-2 rounded-md border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">
-          <AlertCircle className="h-4 w-4 text-rose-600 shrink-0" />
+        <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-200">
+          <AlertCircle className="h-4 w-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
           <span>{authError}</span>
         </div>
       )}
@@ -230,7 +234,7 @@ export function Register() {
           </Button>
         </form>
       ) : (
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
         <Input
           label="Họ và tên"
           placeholder="Nguyễn Văn A"
@@ -243,7 +247,7 @@ export function Register() {
         <Input
           label="Email"
           type="email"
-          placeholder="your.email@example.com"
+          placeholder="student@qizzone.edu.vn"
           leftIcon={<Mail className="h-4 w-4" />}
           error={errors.email?.message}
           autoComplete="email"
@@ -253,9 +257,20 @@ export function Register() {
         <div className="space-y-2">
           <Input
             label="Mật khẩu"
-            type="password"
+            type={isPasswordVisible ? "text" : "password"}
             placeholder="••••••••"
             leftIcon={<Lock className="h-4 w-4" />}
+            rightIcon={(
+              <button
+                type="button"
+                aria-label={isPasswordVisible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                aria-pressed={isPasswordVisible}
+                onClick={() => setIsPasswordVisible((visible) => !visible)}
+                className="flex h-7 w-7 items-center justify-center rounded theme-text-muted transition theme-hover-text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                {isPasswordVisible ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+              </button>
+            )}
             error={errors.password?.message}
             helperText="Dùng chữ hoa, số và ký tự đặc biệt để tăng độ mạnh."
             autoComplete="new-password"
@@ -292,9 +307,20 @@ export function Register() {
 
         <Input
           label="Xác nhận mật khẩu"
-          type="password"
+          type={isConfirmVisible ? "text" : "password"}
           placeholder="••••••••"
           leftIcon={<Lock className="h-4 w-4" />}
+          rightIcon={(
+            <button
+              type="button"
+              aria-label={isConfirmVisible ? "Ẩn mật khẩu xác nhận" : "Hiện mật khẩu xác nhận"}
+              aria-pressed={isConfirmVisible}
+              onClick={() => setIsConfirmVisible((visible) => !visible)}
+              className="flex h-7 w-7 items-center justify-center rounded theme-text-muted transition theme-hover-text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              {isConfirmVisible ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+            </button>
+          )}
           error={errors.confirmPassword?.message}
           autoComplete="new-password"
           {...register("confirmPassword")}
@@ -303,7 +329,7 @@ export function Register() {
         <Button
           type="submit"
           variant="primary"
-          className="mt-2 h-11 w-full"
+          className="mt-1 h-11 w-full"
           isLoading={isLoading}
           rightIcon={<ArrowRight className="h-4 w-4" />}
         >
@@ -312,11 +338,11 @@ export function Register() {
       </form>
       )}
 
-      <div className="border-t theme-border pt-4 text-center text-sm theme-text-muted">
+      <div className="border-t theme-border pt-3.5 text-center text-sm theme-text-muted">
         Đã có tài khoản?{" "}
         <Link
           to={redirect ? `/login?redirect=${encodeURIComponent(redirect)}` : "/login"}
-          className="font-semibold text-blue-700 hover:text-blue-800"
+          className="theme-link font-semibold hover:underline"
         >
           Đăng nhập ngay
         </Link>
