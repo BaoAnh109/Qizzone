@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Mail, Lock, LogIn, AlertCircle, Globe2, Eye, EyeOff } from "lucide-react";
+import { Mail, Lock, LogIn, AlertCircle, Eye, EyeOff } from "lucide-react";
+import { GoogleLogo } from "@/components/common/GoogleLogo";
 import { useAuthStore } from "@/store/authStore";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -167,7 +168,6 @@ export function Login() {
       const message = normalizeLoginError(err);
       setAuthError(getFriendlyAuthError(message));
       toast.error(getFriendlyAuthError(message), "Đăng nhập không thành công");
-    } finally {
       setIsGoogleLoading(false);
     }
   };
@@ -250,12 +250,12 @@ export function Login() {
       <Button
         type="button"
         variant="outline"
-        className="h-11 w-full"
+        className="h-11 w-full bg-white text-slate-800 hover:bg-slate-50 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
         isLoading={isGoogleLoading}
         onClick={() => void handleGoogleLogin()}
-        leftIcon={<Globe2 className="h-4 w-4" />}
+        leftIcon={<GoogleLogo className="h-[18px] w-[18px]" />}
       >
-        {isGoogleLoading ? "Đang mở Google..." : "Tiếp tục với Google"}
+        {isGoogleLoading ? "Đang chuyển sang Google..." : "Tiếp tục với Google"}
       </Button>
 
       <div className="border-t theme-border pt-4 text-center text-sm theme-text-muted">
