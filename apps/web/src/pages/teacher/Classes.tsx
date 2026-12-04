@@ -151,34 +151,43 @@ export function Classes() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {visibleClassrooms.map((classroom) => (
-            <Card key={classroom.id} hoverEffect className={`flex h-full flex-col ${classroom.isArchived ? "opacity-80" : ""}`}>
-              <CardContent className="flex flex-1 flex-col gap-4 p-5">
+            <Card
+              key={classroom.id}
+              hoverEffect
+              className={`flex h-full flex-col overflow-hidden ${classroom.isArchived ? "opacity-80" : ""}`}
+            >
+              <CardContent className="flex flex-1 flex-col gap-4 p-5 sm:p-6">
                 <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <Link to={`/teacher/classes/${classroom.id}`} className="rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary">
-                      <h2 className="truncate text-lg font-bold theme-text-primary">{classroom.name}</h2>
-                    </Link>
-                    {classroom.isArchived && <span className="mt-1 inline-flex rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-900">Đã lưu trữ</span>}
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
+                      <BookOpen className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <Link to={`/teacher/classes/${classroom.id}`} className="rounded-sm focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary">
+                        <h2 className="truncate text-lg font-bold theme-text-primary hover:text-primary transition-colors">{classroom.name}</h2>
+                      </Link>
+                      {classroom.isArchived && <span className="mt-1 inline-flex rounded-full theme-status-warning border px-2.5 py-0.5 text-xs font-semibold">Đã lưu trữ</span>}
+                    </div>
                   </div>
-                  <div className="flex max-w-[50%] flex-wrap justify-end gap-1.5">
-                    <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-800">{classroom.subject || "Chưa có môn"}</span>
-                    {classroom.gradeLevel && <span className="rounded-full bg-violet-50 px-2.5 py-1 text-xs font-semibold text-violet-800">Khối {classroom.gradeLevel}</span>}
+                  <div className="flex max-w-[45%] flex-wrap justify-end gap-1.5">
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">{classroom.subject || "Chưa có môn"}</span>
+                    {classroom.gradeLevel && <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">Khối {classroom.gradeLevel}</span>}
                   </div>
                 </div>
                 {classroom.description && <p className="line-clamp-2 text-sm theme-text-secondary">{classroom.description}</p>}
                 <div className="flex flex-wrap gap-4 text-sm theme-text-secondary">
-                  <span className="inline-flex items-center gap-1.5"><Users className="h-4 w-4" aria-hidden="true" />{classroom.memberCount} học sinh</span>
-                  <span className="inline-flex items-center gap-1.5"><BookOpen className="h-4 w-4" aria-hidden="true" />{classroom.assignmentCount} bài tập</span>
+                  <span className="inline-flex items-center gap-1.5"><Users className="h-4 w-4 text-primary" aria-hidden="true" />{classroom.memberCount} học sinh</span>
+                  <span className="inline-flex items-center gap-1.5"><BookOpen className="h-4 w-4 text-secondary" aria-hidden="true" />{classroom.assignmentCount} bài tập</span>
                 </div>
-                <div className="flex items-center justify-between gap-2 rounded-lg theme-surface-muted px-3 py-2">
-                  <div className="min-w-0"><p className="text-[10px] font-semibold uppercase tracking-wide theme-text-muted">Mã mời</p><p className="truncate font-mono text-sm font-bold tracking-wider theme-text-primary">{classroom.inviteCode}</p></div>
-                  <Button type="button" variant="ghost" aria-label={`Sao chép mã mời ${classroom.name}`} onClick={() => void handleCopyCode(classroom)} className="min-h-11 min-w-11 px-2">
-                    {copiedCode === classroom.id ? <Check className="h-4 w-4 text-emerald-700" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+                <div className="flex items-center justify-between gap-2 rounded-2xl border theme-border theme-surface-muted px-4 py-2.5">
+                  <div className="min-w-0"><p className="text-[10px] font-semibold uppercase tracking-wide theme-text-muted">Mã mời lớp</p><p className="truncate font-mono text-sm font-bold tracking-wider theme-text-primary">{classroom.inviteCode}</p></div>
+                  <Button type="button" variant="ghost" aria-label={`Sao chép mã mời ${classroom.name}`} onClick={() => void handleCopyCode(classroom)} className="min-h-10 min-w-10 rounded-xl px-2">
+                    {copiedCode === classroom.id ? <Check className="h-4 w-4 text-status-success" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
                   </Button>
                 </div>
-                <div className="mt-auto flex flex-wrap gap-2 border-t theme-border pt-3">
-                  <Link to={`/teacher/classes/${classroom.id}`} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-lg bg-blue-700 px-3 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary">Vào lớp</Link>
-                  <Button variant="outline" onClick={() => void handleArchiveToggle(classroom)}>{classroom.isArchived ? "Khôi phục" : "Lưu trữ"}</Button>
+                <div className="mt-auto flex flex-wrap gap-2.5 pt-1">
+                  <Link to={`/teacher/classes/${classroom.id}`} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-2xl bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-md shadow-primary/20 transition hover:bg-primary-hover focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary">Vào lớp</Link>
+                  <Button variant="outline" className="rounded-2xl" onClick={() => void handleArchiveToggle(classroom)}>{classroom.isArchived ? "Khôi phục" : "Lưu trữ"}</Button>
                 </div>
               </CardContent>
             </Card>

@@ -234,7 +234,7 @@ export function Sidebar({ isOpenMobile, onCloseMobile }: SidebarProps) {
       {!compact && (
         <div className="border-t theme-border px-4 py-3.5">
           <div className="rounded-xl theme-surface-muted px-3 py-2.5">
-            <p className="text-xs font-semibold theme-text-primary">Qizzone V3</p>
+            <p className="text-xs font-semibold theme-text-primary">Qizzone</p>
             <p className="mt-0.5 text-[11px] theme-text-muted">Thi trực tuyến &amp; Lớp học</p>
           </div>
         </div>

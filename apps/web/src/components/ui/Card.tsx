@@ -13,8 +13,8 @@ export function Card({
   return (
     <div
       className={cn(
-        "rounded-xl border theme-border theme-surface shadow-xs",
-        hoverEffect && "transition-[border-color,box-shadow] duration-150 theme-hover-border-strong hover:shadow-sm",
+        "rounded-3xl border border-slate-200/80 dark:border-slate-800/90 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md shadow-[0_10px_30px_-5px_rgba(15,23,42,0.05),0_4px_12px_-2px_rgba(6,182,212,0.05)]",
+        hoverEffect && "transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_34px_-6px_rgba(17,61,122,0.12)]",
         className
       )}
       {...props}
