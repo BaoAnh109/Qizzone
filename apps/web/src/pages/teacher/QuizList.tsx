@@ -60,6 +60,7 @@ export function QuizList() {
   const [assignmentDueAt, setAssignmentDueAt] = useState("");
   const [assignmentHardCloseAt, setAssignmentHardCloseAt] = useState("");
   const [assignmentLatePolicy, setAssignmentLatePolicy] = useState<LatePolicy>("block_after_due");
+  const [assignmentMaxAttempts, setAssignmentMaxAttempts] = useState("");
   const [assignmentError, setAssignmentError] = useState("");
   const [isSavingClassroomAssignment, setIsSavingClassroomAssignment] = useState(false);
   const [publishSettingsTarget, setPublishSettingsTarget] = useState<Quiz | null>(null);
@@ -85,6 +86,7 @@ export function QuizList() {
     setAssignmentDueAt("");
     setAssignmentHardCloseAt("");
     setAssignmentLatePolicy("block_after_due");
+    setAssignmentMaxAttempts("");
     setAssignmentError("");
   };
 
@@ -104,6 +106,15 @@ export function QuizList() {
       setAssignmentError("Hạn cuối phải sau hoặc bằng hạn nộp.");
       return;
     }
+    let maxAttemptsOverride: number | null = null;
+    if (assignmentMaxAttempts.trim() !== "") {
+      const parsed = Number(assignmentMaxAttempts.trim());
+      if (!Number.isInteger(parsed) || parsed < 0 || parsed > 100) {
+        setAssignmentError("Số lần làm tối đa phải từ 0 (vô hạn) đến 100.");
+        return;
+      }
+      maxAttemptsOverride = parsed;
+    }
     setAssignmentError("");
     setIsSavingClassroomAssignment(true);
     try {
@@ -115,6 +126,7 @@ export function QuizList() {
           dueAt: dueDate?.toISOString() ?? null,
           latePolicy: assignmentLatePolicy,
           hardCloseAt: hardCloseDate?.toISOString() ?? null,
+          maxAttemptsOverride,
         })),
       });
       toast.success("Đã giao bài cho lớp thành công.");
@@ -598,6 +610,27 @@ export function QuizList() {
                 <option value="allow_late">Cho phép nộp muộn</option>
               </select>
             </label>
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-medium theme-text-secondary">Số lần làm tối đa cho lần giao này</span>
+                <button
+                  type="button"
+                  onClick={() => { setAssignmentMaxAttempts("0"); setAssignmentError(""); }}
+                  className="text-xs font-semibold text-teal-700 hover:underline"
+                >
+                  Chọn 0 (Làm vô hạn)
+                </button>
+              </div>
+              <Input
+                type="number"
+                min={0}
+                max={100}
+                placeholder="Để trống = theo cấu hình đề (nhập 0 = làm vô hạn)"
+                value={assignmentMaxAttempts}
+                onChange={(event) => { setAssignmentMaxAttempts(event.target.value); setAssignmentError(""); }}
+                helperText="Nhập 0 để cho học sinh làm bài vô hạn lượt; 1–100 để giới hạn; để trống để dùng theo cài đặt gốc của đề."
+              />
+            </div>
             <Textarea
               label="Hướng dẫn / Dặn dò cho lớp (tùy chọn)"
               rows={2}
