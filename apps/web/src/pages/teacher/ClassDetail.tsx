@@ -86,6 +86,7 @@ export function ClassDetail() {
   const loadQuizzes = useQuizStore((state) => state.load);
   const [isAssignOpen, setIsAssignOpen] = useState(false);
   const [assignQuizId, setAssignQuizId] = useState("");
+  const [assignInstructions, setAssignInstructions] = useState("");
   const [assignDueAt, setAssignDueAt] = useState("");
   const [assignHardCloseAt, setAssignHardCloseAt] = useState("");
   const [assignLatePolicy, setAssignLatePolicy] = useState<LatePolicy>("block_after_due");
@@ -284,6 +285,7 @@ export function ClassDetail() {
   const openAssignModal = () => {
     setAssignError("");
     setAssignQuizId(publishedQuizzes[0]?.id ?? "");
+    setAssignInstructions("");
     setAssignDueAt("");
     setAssignHardCloseAt("");
     setAssignLatePolicy("block_after_due");
@@ -317,7 +319,7 @@ export function ClassDetail() {
         assignments: [
           {
             classroomId,
-            instructions: "",
+            instructions: assignInstructions.trim(),
             dueAt: dueDate.toISOString(),
             latePolicy: assignLatePolicy,
             hardCloseAt: hardCloseDate ? hardCloseDate.toISOString() : null,
@@ -536,6 +538,22 @@ export function ClassDetail() {
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={() => setIsAddOpen(true)} leftIcon={<Users className="h-4 w-4" />}>Thêm học sinh</Button>
               <Button variant="outline" onClick={() => fileInputRef.current?.click()} disabled={saving} leftIcon={<FileSpreadsheet className="h-4 w-4" />}>Nhập danh sách Excel</Button>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  const csv = "\uFEFFemail\nhoc.sinh1@example.com\nhoc.sinh2@example.com\n";
+                  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+                  const url = URL.createObjectURL(blob);
+                  const link = document.createElement("a");
+                  link.href = url;
+                  link.download = "MauDanhSachHocSinh.csv";
+                  link.click();
+                  URL.revokeObjectURL(url);
+                }}
+                leftIcon={<Download className="h-4 w-4" />}
+              >
+                Tải file mẫu
+              </Button>
               <input
                 ref={fileInputRef}
                 type="file"
@@ -640,7 +658,12 @@ export function ClassDetail() {
                   <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                       <h3 className="font-semibold theme-text-primary">{assignment.title || assignment.quizTitle || "Bài tập"}</h3>
-                      <p className="mt-1 text-sm theme-text-secondary">{assignment.instructions || assignment.quizTitle || ""}</p>
+                      {assignment.instructions && (
+                        <p className="mt-1 text-sm theme-text-secondary">{assignment.instructions}</p>
+                      )}
+                      {assignment.title && assignment.quizTitle && assignment.title !== assignment.quizTitle && (
+                        <p className="mt-0.5 text-xs theme-text-muted">Đề thi: {assignment.quizTitle}</p>
+                      )}
                       <p className="mt-1 text-xs theme-text-muted">Đã giao: {formatDate(assignment.createdAt)}</p>
                       <Link
                         className="mt-3 inline-flex min-h-11 items-center font-semibold text-blue-700 hover:text-blue-900"
@@ -879,9 +902,12 @@ export function ClassDetail() {
           <label className="block space-y-1.5 text-sm font-medium theme-text-secondary">
             <span>Chọn đề thi</span>
             {publishedQuizzes.length === 0 ? (
-              <p className="rounded-lg theme-surface-muted p-3 text-sm theme-text-secondary">
-                Bạn chưa có đề thi nào ở trạng thái Đang mở (published).
-              </p>
+              <div className="rounded-lg theme-surface-muted p-3 text-sm theme-text-secondary space-y-2">
+                <p>Bạn chưa có đề thi nào ở trạng thái Đang mở (published).</p>
+                <Link to="/teacher/create-quiz" className="inline-flex font-semibold text-blue-700 hover:underline">
+                  + Tạo đề thi mới ngay
+                </Link>
+              </div>
             ) : (
               <select
                 value={assignQuizId}
@@ -909,6 +935,13 @@ export function ClassDetail() {
               <option value="allow_late">Cho phép nộp muộn</option>
             </select>
           </label>
+          <Textarea
+            label="Hướng dẫn / Dặn dò cho lớp (tùy chọn)"
+            rows={2}
+            placeholder="Ví dụ: Học sinh đọc kỹ phần lưu ý trước khi bấm làm bài..."
+            value={assignInstructions}
+            onChange={(event) => setAssignInstructions(event.target.value)}
+          />
           {assignError && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{assignError}</p>}
         </div>
       </Modal>

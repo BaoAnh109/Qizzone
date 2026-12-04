@@ -24,21 +24,28 @@ function countdown(value: string | null): string | null {
   return `Còn ${Math.ceil(hours / 24)} ngày`;
 }
 
-function statusFor(item: StudentAssignmentItem): { label: string; className: string } {
-  if (item.status === "completed" && item.isLate) return { label: "Nộp muộn", className: "bg-amber-100 text-amber-900" };
-  if (item.status === "completed") return { label: "Đã hoàn thành", className: "bg-blue-100 text-blue-900" };
-  if (item.status === "overdue") return { label: "Quá hạn", className: "bg-rose-100 text-rose-900" };
-  return { label: "Cần làm", className: "bg-emerald-100 text-emerald-900" };
-}
-
 function isClosed(item: StudentAssignmentItem): boolean {
   if (item.hardCloseAt && new Date(item.hardCloseAt).getTime() <= Date.now()) return true;
   if (item.status === "overdue" && item.latePolicy === "block_after_due") return true;
   return false;
 }
 
+function isNotYetOpen(item: StudentAssignmentItem): boolean {
+  return Boolean(item.availableFrom && new Date(item.availableFrom).getTime() > Date.now());
+}
+
+function statusFor(item: StudentAssignmentItem): { label: string; className: string } {
+  if (item.status === "completed" && item.isLate) return { label: "Nộp muộn", className: "bg-amber-100 text-amber-900" };
+  if (item.status === "completed") return { label: "Đã hoàn thành", className: "bg-blue-100 text-blue-900" };
+  if (isNotYetOpen(item)) return { label: "Sắp mở", className: "bg-sky-100 text-sky-900" };
+  if (isClosed(item)) return { label: "Đã đóng", className: "bg-neutral-200 text-neutral-800" };
+  if (item.status === "overdue") return { label: "Quá hạn", className: "bg-rose-100 text-rose-900" };
+  return { label: "Cần làm", className: "bg-emerald-100 text-emerald-900" };
+}
+
 function canStart(item: StudentAssignmentItem): boolean {
   if (item.status === "completed") return false;
+  if (isNotYetOpen(item)) return false;
   return !isClosed(item);
 }
 
@@ -91,6 +98,13 @@ export function ClassDetail() {
     [assignments, classroom]
   );
 
+  const filterCounts = useMemo(() => ({
+    all: classAssignments.length,
+    todo: classAssignments.filter((item) => item.status === "todo").length,
+    completed: classAssignments.filter((item) => item.status === "completed").length,
+    overdue: classAssignments.filter((item) => item.status === "overdue").length,
+  }), [classAssignments]);
+
   const filteredAssignments = useMemo(() => {
     if (statusFilter === "all") return classAssignments;
     return classAssignments.filter((item) => item.status === statusFilter);
@@ -118,10 +132,10 @@ export function ClassDetail() {
           <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Lọc bài tập">
             {(
               [
-                { id: "all", label: `Tất cả (${classAssignments.length})` },
-                { id: "todo", label: "Cần làm" },
-                { id: "completed", label: "Đã hoàn thành" },
-                { id: "overdue", label: "Quá hạn" },
+                { id: "all", label: `Tất cả (${filterCounts.all})` },
+                { id: "todo", label: `Cần làm (${filterCounts.todo})` },
+                { id: "completed", label: `Đã hoàn thành (${filterCounts.completed})` },
+                { id: "overdue", label: `Quá hạn (${filterCounts.overdue})` },
               ] as const
             ).map((option) => (
               <button

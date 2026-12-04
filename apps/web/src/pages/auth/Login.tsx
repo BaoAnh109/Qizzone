@@ -41,6 +41,14 @@ function readOAuthErrorFromUrl(): string | null {
   }
 }
 
+function normalizeLoginError(raw: unknown): string {
+  const message = raw instanceof Error ? raw.message : "Đăng nhập thất bại, vui lòng thử lại.";
+  if (/failed to fetch|networkerror|load failed|err_connection/i.test(message)) {
+    return "Không thể kết nối đến hệ thống. Vui lòng kiểm tra kết nối mạng và thử lại.";
+  }
+  return message;
+}
+
 export function Login() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -139,8 +147,7 @@ export function Login() {
       const destination = getPostLoginRedirect(loggedUser.role, redirect);
       navigate(destination, { replace: true });
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : "Đăng nhập thất bại, vui lòng thử lại";
+      const message = normalizeLoginError(err);
       setAuthError(message);
       toast.error(message, "Đăng nhập không thành công");
     }
@@ -157,7 +164,7 @@ export function Login() {
       const destination = getPostLoginRedirect(loggedUser.role, redirect);
       navigate(destination, { replace: true });
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Đăng nhập Google thất bại, vui lòng thử lại";
+      const message = normalizeLoginError(err);
       setAuthError(getFriendlyAuthError(message));
       toast.error(getFriendlyAuthError(message), "Đăng nhập không thành công");
     } finally {

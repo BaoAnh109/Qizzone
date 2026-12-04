@@ -280,10 +280,18 @@ export function Classes() {
                       </div>
                       <span
                         className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${
-                          pendingCount > 0 ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-900"
+                          classroom.assignmentCount === 0
+                            ? "theme-surface-muted theme-text-secondary"
+                            : pendingCount > 0
+                              ? "bg-amber-100 text-amber-900"
+                              : "bg-emerald-100 text-emerald-900"
                         }`}
                       >
-                        {pendingCount > 0 ? `${pendingCount} bài cần làm` : "Đã hoàn thành"}
+                        {classroom.assignmentCount === 0
+                          ? "Chưa có bài tập"
+                          : pendingCount > 0
+                            ? `${pendingCount} bài cần làm`
+                            : "Đã hoàn thành"}
                       </span>
                     </div>
                     <p className="text-sm theme-text-secondary">Giáo viên: {classroom.teacherName || "Giáo viên"}</p>
@@ -297,7 +305,7 @@ export function Classes() {
                         {classroom.assignmentCount} bài tập
                       </span>
                     </div>
-                    {pendingCount === 0 && (
+                    {classroom.assignmentCount > 0 && pendingCount === 0 && (
                       <p className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-800">
                         <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                         Bạn đã hoàn tất các bài tập đang có.

@@ -15,10 +15,6 @@ import {
   BarChart2,
   Link2,
   Users,
-  GraduationCap,
-  Mail,
-  Plus,
-  X,
   KeyRound,
 } from "lucide-react";
 import { useQuizStore } from "@/store/quizStore";
@@ -26,6 +22,7 @@ import { useExamSessionStore } from "@/store/examSessionStore";
 import { useAuthStore } from "@/store/authStore";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { Textarea } from "@/components/ui/Textarea";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
@@ -45,7 +42,7 @@ function toLocalDateTimeValue(value?: string | null): string {
 export function QuizList() {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
-  const { quizzes, updateQuizAssignments, deleteQuiz, duplicateQuiz, togglePublishStatus } =
+  const { quizzes, deleteQuiz, duplicateQuiz, togglePublishStatus } =
     useQuizStore();
   const updatePublishSettings = useQuizStore((state) => state.updatePublishSettings);
   const getResultsByQuiz = useExamSessionStore((state) => state.getResultsByQuiz);
@@ -54,17 +51,12 @@ export function QuizList() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<QuizStatus | "all">("all");
   const [deleteTarget, setDeleteTarget] = useState<Quiz | null>(null);
-  const [assignTarget, setAssignTarget] = useState<Quiz | null>(null);
-  const [assignClasses, setAssignClasses] = useState<string[]>([]);
-  const [assignEmails, setAssignEmails] = useState<string[]>([]);
-  const [newClassInput, setNewClassInput] = useState("");
-  const [newEmailInput, setNewEmailInput] = useState("");
-  const [isSavingAssign, setIsSavingAssign] = useState(false);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [copiedLinkCode, setCopiedLinkCode] = useState<string | null>(null);
   const [classrooms, setClassrooms] = useState<Classroom[]>([]);
   const [classroomAssignTarget, setClassroomAssignTarget] = useState<Quiz | null>(null);
   const [selectedClassroomIds, setSelectedClassroomIds] = useState<string[]>([]);
+  const [assignmentInstructions, setAssignmentInstructions] = useState("");
   const [assignmentDueAt, setAssignmentDueAt] = useState("");
   const [assignmentHardCloseAt, setAssignmentHardCloseAt] = useState("");
   const [assignmentLatePolicy, setAssignmentLatePolicy] = useState<LatePolicy>("block_after_due");
@@ -89,6 +81,7 @@ export function QuizList() {
   const handleOpenClassroomAssignment = (quiz: Quiz) => {
     setClassroomAssignTarget(quiz);
     setSelectedClassroomIds([]);
+    setAssignmentInstructions("");
     setAssignmentDueAt("");
     setAssignmentHardCloseAt("");
     setAssignmentLatePolicy("block_after_due");
@@ -118,7 +111,7 @@ export function QuizList() {
         quizId: classroomAssignTarget.id,
         assignments: selectedClassroomIds.map((classroomId) => ({
           classroomId,
-          instructions: "",
+          instructions: assignmentInstructions.trim(),
           dueAt: dueDate?.toISOString() ?? null,
           latePolicy: assignmentLatePolicy,
           hardCloseAt: hardCloseDate?.toISOString() ?? null,
@@ -144,6 +137,7 @@ export function QuizList() {
       shuffleOptions: quiz.settings.shuffleOptions,
       scoreVisibility: quiz.settings.scoreVisibility ?? "immediate",
       answerVisibility: quiz.settings.answerVisibility ?? "immediate",
+      antiCheatEnabled: Boolean(quiz.settings.antiCheatEnabled),
     });
   };
 
@@ -164,53 +158,6 @@ export function QuizList() {
       toast.error(error instanceof Error ? error.message : "Không thể cập nhật cài đặt phát hành.");
     } finally {
       setIsSavingPublishSettings(false);
-    }
-  };
-
-  const handleAddAssignClass = () => {
-    const val = newClassInput.trim();
-    if (!val) return;
-    if (!assignClasses.some((c) => c.toLowerCase() === val.toLowerCase())) {
-      setAssignClasses((prev) => [...prev, val]);
-    }
-    setNewClassInput("");
-  };
-
-  const handleRemoveAssignClass = (idx: number) => {
-    setAssignClasses((prev) => prev.filter((_, i) => i !== idx));
-  };
-
-  const handleAddAssignEmails = () => {
-    const text = newEmailInput.trim();
-    if (!text) return;
-    const split = text
-      .split(/[\s,;]+/)
-      .map((e) => e.trim().toLowerCase())
-      .filter((e) => e.length > 3 && e.includes("@"));
-    if (split.length === 0) {
-      toast.error("Vui lòng nhập đúng định dạng email (VD: hsA@gmail.com)");
-      return;
-    }
-    const filtered = split.filter((e) => !assignEmails.includes(e));
-    setAssignEmails((prev) => [...prev, ...filtered]);
-    setNewEmailInput("");
-  };
-
-  const handleRemoveAssignEmail = (idx: number) => {
-    setAssignEmails((prev) => prev.filter((_, i) => i !== idx));
-  };
-
-  const handleSaveAssign = async () => {
-    if (!assignTarget) return;
-    setIsSavingAssign(true);
-    try {
-      await updateQuizAssignments(assignTarget.id, assignClasses, assignEmails);
-      toast.success(`Đã cập nhật đối tượng giao bài cho "${assignTarget.title}"`);
-      setAssignTarget(null);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Không thể cập nhật phân phối đề thi.");
-    } finally {
-      setIsSavingAssign(false);
     }
   };
 
@@ -445,24 +392,22 @@ export function QuizList() {
                       </div>
                     </div>
 
-                    {/* Phân phối đề thi (Lớp / Email) */}
+                    {/* Phạm vi phát hành */}
                     <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs">
-                      {quiz.settings.assignedClasses && quiz.settings.assignedClasses.length > 0 && (
+                      {quiz.settings.publishScope === "class_only" ? (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-teal-50 text-teal-700 font-semibold border border-teal-200/60">
-                          <GraduationCap className="h-3 w-3" />
-                          <span>Lớp: {quiz.settings.assignedClasses.join(", ")}</span>
+                          <Users className="h-3 w-3" />
+                          <span>Chỉ lớp được giao</span>
                         </span>
-                      )}
-                      {quiz.settings.assignedEmails && quiz.settings.assignedEmails.length > 0 && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 font-medium border border-sky-200/60">
-                          <Mail className="h-3 w-3" />
-                          <span>{quiz.settings.assignedEmails.length} email học sinh</span>
-                        </span>
-                      )}
-                      {(!quiz.settings.assignedClasses?.length && !quiz.settings.assignedEmails?.length) && (
+                      ) : (
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md theme-surface-muted theme-text-secondary font-medium">
                           <KeyRound className="h-3 w-3" />
-                          <span>Vào bằng mã / link</span>
+                          <span>Công khai (Mã / Link)</span>
+                        </span>
+                      )}
+                      {quiz.settings.antiCheatEnabled && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 font-medium border border-amber-200/60">
+                          <span>Giám sát rời tab</span>
                         </span>
                       )}
                     </div>
@@ -653,6 +598,13 @@ export function QuizList() {
                 <option value="allow_late">Cho phép nộp muộn</option>
               </select>
             </label>
+            <Textarea
+              label="Hướng dẫn / Dặn dò cho lớp (tùy chọn)"
+              rows={2}
+              placeholder="Ví dụ: Học sinh đọc kỹ phần lưu ý trước khi bấm làm bài..."
+              value={assignmentInstructions}
+              onChange={(event) => setAssignmentInstructions(event.target.value)}
+            />
             {assignmentError && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{assignmentError}</p>}
           </div>
         </Modal>
@@ -680,7 +632,7 @@ export function QuizList() {
             </label>
             <Input label="Thời gian mở đề" type="datetime-local" value={toLocalDateTimeValue(publishSettingsDraft.opensAt)} onChange={(event) => setPublishSettingsDraft((current) => ({ ...current, opensAt: event.target.value ? new Date(event.target.value).toISOString() : null }))} />
             <Input label="Thời gian đóng đề" type="datetime-local" value={toLocalDateTimeValue(publishSettingsDraft.closesAt)} onChange={(event) => setPublishSettingsDraft((current) => ({ ...current, closesAt: event.target.value ? new Date(event.target.value).toISOString() : null }))} />
-            <Input label="Số lần làm" type="number" min={0} max={100} value={publishSettingsDraft.maxAttempts ?? 0} onChange={(event) => setPublishSettingsDraft((current) => ({ ...current, maxAttempts: Math.max(0, Number(event.target.value) || 0) }))} />
+            <Input label="Số lần làm" type="number" min={0} max={100} helperText="0 = Không giới hạn lượt làm (tối đa 100)." value={publishSettingsDraft.maxAttempts ?? 0} onChange={(event) => setPublishSettingsDraft((current) => ({ ...current, maxAttempts: Math.max(0, Number(event.target.value) || 0) }))} />
             <label className="space-y-1.5 text-sm font-medium theme-text-secondary">
               <span>Hiển thị điểm</span>
               <select aria-label="Hiển thị điểm" value={publishSettingsDraft.scoreVisibility ?? "immediate"} onChange={(event) => setPublishSettingsDraft((current) => ({ ...current, scoreVisibility: event.target.value as QuizSettings["scoreVisibility"] }))} className="theme-control min-h-11 w-full rounded-lg border px-3.5 py-2.5 text-sm theme-text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary">
@@ -705,167 +657,6 @@ export function QuizList() {
                 <p className="text-xs theme-text-muted">Mặc định tắt. Khi bật, hệ thống cảnh báo và ghi nhận số lần học sinh rời màn hình.</p>
               </div>
             </label>
-          </div>
-        </Modal>
-      )}
-
-      {/* Assign Classes / Emails Modal */}
-      {assignTarget && (
-        <Modal
-          isOpen={!!assignTarget}
-          onClose={() => setAssignTarget(null)}
-          title={
-            <div className="flex items-center gap-2">
-              <Users className="h-5 w-5 text-teal-700" />
-              <span>Giao đề thi cho Lớp hoặc Email học sinh</span>
-            </div>
-          }
-          description={`Chỉ định đối tượng làm bài cho "${assignTarget.title}" (${assignTarget.code}). Học sinh phù hợp sẽ thấy đề ngay trên trang chủ.`}
-          size="lg"
-          footer={
-            <>
-              <Button variant="outline" onClick={() => setAssignTarget(null)}>
-                Hủy bỏ
-              </Button>
-              <Button
-                variant="primary"
-                onClick={handleSaveAssign}
-                isLoading={isSavingAssign}
-                leftIcon={<Check className="h-4 w-4" />}
-              >
-                Lưu phân phối
-              </Button>
-            </>
-          }
-        >
-          <div className="space-y-5 py-1">
-            {/* Lớp học */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-bold theme-text-secondary flex items-center gap-1.5 uppercase tracking-wide">
-                  <GraduationCap className="h-4 w-4 text-teal-700" />
-                  <span>Chỉ định theo Lớp ({assignClasses.length})</span>
-                </label>
-              </div>
-
-              <div className="flex gap-2">
-                <Input
-                  placeholder="Nhập tên lớp (VD: 12A1, 10 Chuyên Tin)..."
-                  value={newClassInput}
-                  onChange={(e) => setNewClassInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      handleAddAssignClass();
-                    }
-                  }}
-                  className="flex-1"
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={handleAddAssignClass}
-                  leftIcon={<Plus className="h-3.5 w-3.5" />}
-                >
-                  Thêm lớp
-                </Button>
-              </div>
-
-              {assignClasses.length > 0 ? (
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {assignClasses.map((cls, idx) => (
-                    <span
-                      key={idx}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-teal-50 text-teal-700 border border-teal-200"
-                    >
-                      <span>{cls}</span>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveAssignClass(idx)}
-                        className="text-teal-400 hover:text-rose-600 transition cursor-pointer"
-                      >
-                        <X className="h-3 w-3" />
-                      </button>
-                    </span>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-xs theme-text-muted italic">
-                  Chưa gán cho lớp nào.
-                </p>
-              )}
-            </div>
-
-            {/* Email học sinh */}
-            <div className="space-y-2 pt-3 border-t theme-border">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-bold theme-text-secondary flex items-center gap-1.5 uppercase tracking-wide">
-                  <Mail className="h-4 w-4 text-teal-700" />
-                  <span>Chỉ định theo Email học sinh ({assignEmails.length})</span>
-                </label>
-              </div>
-
-              <div className="flex gap-2">
-                <Input
-                  placeholder="Nhập email học sinh (VD: emA@school.edu.vn, có thể dán nhiều email)..."
-                  value={newEmailInput}
-                  onChange={(e) => setNewEmailInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      handleAddAssignEmails();
-                    }
-                  }}
-                  className="flex-1"
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={handleAddAssignEmails}
-                  leftIcon={<Plus className="h-3.5 w-3.5" />}
-                >
-                  Thêm email
-                </Button>
-              </div>
-
-              {assignEmails.length > 0 ? (
-                <div className="flex flex-wrap gap-1.5 pt-1 max-h-36 overflow-y-auto">
-                  {assignEmails.map((email, idx) => (
-                    <span
-                      key={idx}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-sky-50 text-sky-800 border border-sky-200"
-                    >
-                      <span>{email}</span>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveAssignEmail(idx)}
-                        className="text-sky-400 hover:text-rose-600 transition cursor-pointer"
-                      >
-                        <X className="h-3 w-3" />
-                      </button>
-                    </span>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-xs theme-text-muted italic">
-                  Chưa gán email học sinh nào.
-                </p>
-              )}
-            </div>
-
-            <div className="rounded-lg theme-surface-muted p-3 border theme-border text-xs theme-text-secondary">
-              {assignClasses.length === 0 && assignEmails.length === 0 ? (
-                <span>
-                  🔒 <strong>Mặc định:</strong> Đề thi không hiển thị sẵn trên màn hình trang chủ học sinh (học sinh tham gia qua mã phòng hoặc link chia sẻ).
-                </span>
-              ) : (
-                <span>
-                  🎯 <strong>Đã phân phối:</strong> Hiển thị trực tiếp trên trang chủ của học sinh thuộc các lớp hoặc email được giao.
-                </span>
-              )}
-            </div>
           </div>
         </Modal>
       )}

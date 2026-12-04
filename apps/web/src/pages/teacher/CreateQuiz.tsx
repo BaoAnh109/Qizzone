@@ -164,6 +164,7 @@ export function CreateQuiz() {
   const [classInput, setClassInput] = useState("");
   const [emailInput, setEmailInput] = useState("");
   const [myClassrooms, setMyClassrooms] = useState<Classroom[]>([]);
+  const [selectedClassroomIds, setSelectedClassroomIds] = useState<string[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -436,7 +437,9 @@ export function CreateQuiz() {
         shuffleOptions: settings.shuffleOptions,
         scoreVisibility: settings.scoreVisibility ?? "immediate",
         answerVisibility: settings.answerVisibility ?? (settings.allowReview ? "immediate" : "never"),
+        antiCheatEnabled: Boolean(settings.antiCheatEnabled),
       };
+      let savedQuizId = quizId;
       if (isEditing && quizId) {
         await updateQuiz(quizId, {
         title: title.trim(),
@@ -466,6 +469,7 @@ export function CreateQuiz() {
         totalQuestions: questionsWithStoredImages.length,
         totalPoints: Math.round(questionsWithStoredImages.reduce((sum, q) => sum + (q.points || 1), 0) * 100) / 100,
         });
+        savedQuizId = created.id;
         await updatePublishSettings(created.id, publishSettings);
 
         toast.success(
@@ -473,6 +477,23 @@ export function CreateQuiz() {
           ? `Xuất bản thành công! Mã phòng thi: ${created.code}`
           : "Đã lưu bản nháp đề thi thành công!"
         );
+      }
+      if (status === "published" && savedQuizId && selectedClassroomIds.length > 0) {
+        try {
+          await classroomService.assignQuizToClassrooms({
+            quizId: savedQuizId,
+            assignments: selectedClassroomIds.map((classroomId) => ({
+              classroomId,
+              instructions: "",
+              dueAt: settings.closesAt ?? null,
+              latePolicy: "block_after_due",
+              hardCloseAt: settings.closesAt ?? null,
+            })),
+          });
+          toast.success(`Đã giao đề cho ${selectedClassroomIds.length} lớp học.`);
+        } catch {
+          toast.warning("Đã lưu đề thi nhưng chưa giao được vào lớp. Bạn có thể giao lại trong Danh sách đề thi.");
+        }
       }
       navigate("/teacher/quizzes");
     } catch (error) {
@@ -1046,7 +1067,7 @@ export function CreateQuiz() {
                   </fieldset>
                   <Input label="Thời gian mở đề (Mở bài từ)" type="datetime-local" value={toLocalDateTimeValue(settings.opensAt)} onChange={(event) => { setPublishWindowError(""); setSettings((current) => ({ ...current, opensAt: event.target.value ? new Date(event.target.value).toISOString() : null })); }} />
                   <Input label="Thời gian đóng đề (Đóng bài lúc)" type="datetime-local" value={toLocalDateTimeValue(settings.closesAt)} onChange={(event) => { setPublishWindowError(""); setSettings((current) => ({ ...current, closesAt: event.target.value ? new Date(event.target.value).toISOString() : null })); }} />
-                  <Input label="Số lần làm tối đa" type="number" min={1} max={100} value={settings.maxAttempts} onChange={(event) => { const value = Number(event.target.value); setSettings((current) => ({ ...current, maxAttempts: Number.isFinite(value) ? Math.max(1, value) : 1 })); }} helperText="Từ 1 đến 100 lần làm." />
+                  <Input label="Số lần làm tối đa" type="number" min={0} max={100} value={settings.maxAttempts} onChange={(event) => { const value = Number(event.target.value); setSettings((current) => ({ ...current, maxAttempts: Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : 0 })); }} helperText="0 = Không giới hạn lượt làm (tối đa 100)." />
                   <label className="space-y-1.5 text-sm font-medium theme-text-secondary">
                     <span>Hiển thị điểm</span>
                     <select aria-label="Hiển thị điểm" value={settings.scoreVisibility ?? "immediate"} onChange={(event) => setSettings((current) => ({ ...current, scoreVisibility: event.target.value as QuizSettings["scoreVisibility"] }))} className="theme-control min-h-11 w-full rounded-lg border px-3.5 py-2.5 text-sm theme-text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary">
@@ -1245,12 +1266,15 @@ export function CreateQuiz() {
                       <p className="text-xs theme-text-muted">Chọn nhanh từ lớp học của bạn:</p>
                       <div className="flex flex-wrap gap-1.5">
                         {myClassrooms.map((cls) => {
-                          const selected = (settings.assignedClasses || []).includes(cls.name);
+                          const selected = selectedClassroomIds.includes(cls.id) || (settings.assignedClasses || []).includes(cls.name);
                           return (
                             <button
                               key={cls.id}
                               type="button"
                               onClick={() => {
+                                setSelectedClassroomIds((prev) =>
+                                  selected ? prev.filter((id) => id !== cls.id) : [...prev, cls.id]
+                                );
                                 setSettings((prev) => {
                                   const current = prev.assignedClasses || [];
                                   return {

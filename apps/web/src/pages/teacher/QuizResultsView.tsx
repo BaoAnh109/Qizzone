@@ -45,8 +45,12 @@ export function QuizResultsView() {
 
   const rawResults = useMemo(() => {
     if (!quizId) return [];
-    return allResults.filter((r) => r.quizId === quizId);
-  }, [allResults, quizId]);
+    return allResults.filter((r) => {
+      if (r.quizId !== quizId) return false;
+      if (classroomId && r.classroomId !== classroomId) return false;
+      return true;
+    });
+  }, [allResults, classroomId, quizId]);
 
   const questionAnalytics = useMemo(
     () => (quiz ? calculateQuestionAnalytics(quiz.questions, rawResults) : []),
@@ -197,11 +201,11 @@ export function QuizResultsView() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => navigate("/teacher/quizzes")}
+              onClick={() => navigate(classroomId ? `/teacher/classes/${classroomId}` : "/teacher/quizzes")}
               leftIcon={<ArrowLeft className="h-4 w-4" />}
               className="p-0 h-auto theme-text-muted theme-hover-text-primary"
             >
-              Danh sách đề thi
+              {classroomId ? "Quay lại lớp học" : "Danh sách đề thi"}
             </Button>
             <span className="text-neutral-300">/</span>
             <Badge variant="secondary" size="sm">
@@ -589,7 +593,7 @@ export function QuizResultsView() {
                 ))
               ) : (
                 <tr>
-                  <td colSpan={11} className="py-12 text-center theme-text-muted">
+                  <td colSpan={12} className="py-12 text-center theme-text-muted">
                     Chưa có học sinh nào nộp bài thi phù hợp với bộ lọc hiện tại.
                   </td>
                 </tr>
